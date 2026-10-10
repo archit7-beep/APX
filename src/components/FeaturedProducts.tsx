@@ -138,7 +138,7 @@ export default function FeaturedProducts() {
           </div>
 
           <Link
-            href="/shop"
+            href="/quiz"
             className="bg-[#111111] text-white hover:bg-black font-bebas text-2xl tracking-widest px-8 py-4 rounded-2xl border-2 border-black neo-shadow btn-neo-hover cursor-pointer whitespace-nowrap shrink-0"
           >
             TAKE THE HARDWARE QUIZ

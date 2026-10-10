@@ -51,6 +51,11 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/quiz" className="hover:text-white transition-colors text-[#E06D2D] font-bold">
+                    Hardware Diagnostic Matcher
+                  </Link>
+                </li>
+                <li>
                   <Link href="/gift-cards" className="hover:text-white transition-colors">
                     Gift Cards
                   </Link>

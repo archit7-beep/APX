@@ -9,10 +9,11 @@ import { motion, AnimatePresence } from "framer-motion";
 const menuItems = [
   { id: "01", label: "HOME", href: "/" },
   { id: "02", label: "SHOP GEAR", href: "/shop" },
-  { id: "03", label: "OUR STORY", href: "/our-story" },
-  { id: "04", label: "LOCATIONS", href: "/labs" },
-  { id: "05", label: "BLOG POSTS", href: "/blog" },
-  { id: "06", label: "CONTACT", href: "/contact" },
+  { id: "03", label: "HARDWARE QUIZ", href: "/quiz" },
+  { id: "04", label: "OUR STORY", href: "/our-story" },
+  { id: "05", label: "LOCATIONS", href: "/labs" },
+  { id: "06", label: "BLOG POSTS", href: "/blog" },
+  { id: "07", label: "CONTACT", href: "/contact" },
 ];
 
 export default function MobileMenu({
