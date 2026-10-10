@@ -1,5 +1,12 @@
+export interface ProductImageView {
+  url: string;
+  label: string;
+  sub: string;
+}
+
 export interface Product {
   id: number;
+  slug: string;
   name: string;
   shortName: string;
   tagline: string;
@@ -9,6 +16,7 @@ export interface Product {
   originalPrice?: number;
   image: string;
   images?: string[];
+  views?: ProductImageView[];
   accentColor: string;
   notes: string;
   category: string;
@@ -25,6 +33,7 @@ export interface Product {
 export const products: Product[] = [
   {
     id: 1,
+    slug: "ear-ultra",
     name: "APOCALYPSE EAR (ULTRA)",
     shortName: "EAR (ULTRA)",
     tagline: "GLYPH WIRELESS AUDIO // ANC",
@@ -32,18 +41,26 @@ export const products: Product[] = [
     price12oz: 14999.0,
     price: 11999.0,
     originalPrice: 16999.0,
-    image: "/tech-ear-ultra.png",
+    image: "/hardware/audio-headphone-front.png",
+    images: [
+      "/hardware/audio-headphone-front.png",
+      "/hardware/audio-headphone-side.png",
+    ],
+    views: [
+      { url: "/hardware/audio-headphone-front.png", label: "FRONT VIEW", sub: "Graphene Dynamic Drivers" },
+      { url: "/hardware/audio-headphone-side.png", label: "SIDE PROFILE", sub: "Machined Exoskeleton" },
+    ],
     accentColor: "#06B6D4", // Cyan
     notes: "45DB ANC • 38HR BATTERY • LDAC HI-RES",
     category: "AUDIO",
     roastLevel: "Ultra-Low Latency Audio",
     description:
-      "Engineered in our Pune cleanroom with a transparent acoustic chamber and Nothing-inspired glyph status indicators. Custom 11.6mm graphene dynamic drivers with mil-spec active noise cancellation up to 45dB. Zero acoustic distortion.",
+      "Engineered in our Pune cleanroom with a transparent acoustic chamber and tactical glowing glyph status indicators. Custom 11.6mm graphene dynamic drivers with mil-spec active noise cancellation up to 45dB. Zero acoustic distortion.",
     features: [
       "Transparent Polycarbonate Shell",
       "Glyph Light Pulse Matrix",
       "Triple Microphones with AI Noise Cancel",
-      "IP54 Sweat & Dust Resistant Armor",
+      "IP54 Sweat & Dust Resistant Enclosure",
     ],
     specs: [
       { label: "Driver Size", value: "11.6mm Custom Graphene" },
@@ -54,10 +71,11 @@ export const products: Product[] = [
     rating: 4.95,
     reviews: 582,
     inStock: true,
-    variants: ["Matte Black Armor", "Transparent Glyph", "Cyberpunk Orange"],
+    variants: ["Matte Black Stealth", "Transparent Glyph", "Cyberpunk Orange"],
   },
   {
     id: 2,
+    slug: "mech-65-he",
     name: "APOCALYPSE MECH 65 (HE)",
     shortName: "MECH 65 HE",
     tagline: "MAGNETIC HALL EFFECT MATRIX",
@@ -65,7 +83,15 @@ export const products: Product[] = [
     price12oz: 19999.0,
     price: 15999.0,
     originalPrice: 22499.0,
-    image: "/tech-mech-65.png",
+    image: "/hardware/keyboard-top.png",
+    images: [
+      "/hardware/keyboard-top.png",
+      "/hardware/keyboard-isometric.png",
+    ],
+    views: [
+      { url: "/hardware/keyboard-top.png", label: "VIEW 01 // TOP", sub: "Hall Effect Magnetic Matrix" },
+      { url: "/hardware/keyboard-isometric.png", label: "VIEW 02 // ANGLE", sub: "CNC Aluminum Unibody" },
+    ],
     accentColor: "#EF4444", // Red
     notes: "0.1MM RAPID TRIGGER • 8000HZ • CNC CHASSIS",
     category: "KEYBOARDS",
@@ -87,10 +113,11 @@ export const products: Product[] = [
     rating: 4.98,
     reviews: 740,
     inStock: true,
-    variants: ["Linear Magnetic HE", "Tactile Magnetic HE", "Clicky Armor HE"],
+    variants: ["Linear Magnetic HE", "Tactile Magnetic HE", "Clicky Tactile HE"],
   },
   {
     id: 3,
+    slug: "mouse-8k",
     name: "APOCALYPSE MOUSE (8K)",
     shortName: "CYBER MOUSE 8K",
     tagline: "MAGNESIUM SKELETON // 49G",
@@ -98,7 +125,15 @@ export const products: Product[] = [
     price12oz: 11999.0,
     price: 8999.0,
     originalPrice: 13499.0,
-    image: "/tech-mouse-8k.png",
+    image: "/hardware/mouse-top.png",
+    images: [
+      "/hardware/mouse-top.png",
+      "/hardware/mouse-side.png",
+    ],
+    views: [
+      { url: "/hardware/mouse-top.png", label: "TOP VIEW", sub: "49g Magnesium Honeycomb" },
+      { url: "/hardware/mouse-side.png", label: "SIDE PROFILE", sub: "Optical Micro-Switches" },
+    ],
     accentColor: "#8B5CF6", // Purple
     notes: "49G SKELETON • PAW3395 • 26000 DPI",
     category: "PERIPHERALS",
@@ -124,6 +159,7 @@ export const products: Product[] = [
   },
   {
     id: 4,
+    slug: "power-140w",
     name: "APOCALYPSE POWER (140W)",
     shortName: "GAN 140W MATRIX",
     tagline: "TACTICAL FAST CHARGE MATRIX",
@@ -131,18 +167,26 @@ export const products: Product[] = [
     price12oz: 7999.0,
     price: 5999.0,
     originalPrice: 8999.0,
-    image: "/tech-power-gan.png",
+    image: "/hardware/power-screen.png",
+    images: [
+      "/hardware/power-screen.png",
+      "/hardware/power-ports.png",
+    ],
+    views: [
+      { url: "/hardware/power-screen.png", label: "VIEW 01 // OLED DISPLAY", sub: "Live Wattage & Thermal Telemetry" },
+      { url: "/hardware/power-ports.png", label: "VIEW 02 // FAST PORTS", sub: "3x USB-C + 1x USB-A PD 3.1" },
+    ],
     accentColor: "#EAB308", // Yellow
     notes: "140W GAN III • 3X USB-C • OLED STAT SCREEN",
     category: "POWER",
     roastLevel: "GaN III High Density",
     description:
-      "A translucent Nothing-styled power brick packed with Gallium Nitride III semiconductors. Features an integrated live OLED micro-display showing per-port voltage, amperage, wattage, and thermal monitoring in real-time.",
+      "A translucent high-density power brick packed with Gallium Nitride III semiconductors. Features an integrated live OLED micro-display showing per-port voltage, amperage, wattage, and thermal monitoring in real-time.",
     features: [
       "140W Power Delivery 3.1",
       "Live OLED Power Status Telemetry",
       "3x USB-C + 1x USB-A Simultaneous Fast Charge",
-      "Aerospace Thermal Dissipation Armor",
+      "Aerospace Thermal Dissipation Heatsink",
     ],
     specs: [
       { label: "Max Output", value: "140W Single Port PD 3.1" },
@@ -157,6 +201,7 @@ export const products: Product[] = [
   },
   {
     id: 5,
+    slug: "monitor-oled",
     name: "APOCALYPSE MONITOR (OLED)",
     shortName: "DISPLAY 27 OLED",
     tagline: "240HZ 0.03MS QUANTUM PANEL",
@@ -168,6 +213,10 @@ export const products: Product[] = [
     images: [
       "/tech-monitor-front.png",
       "/tech-monitor-back.png",
+    ],
+    views: [
+      { url: "/tech-monitor-front.png", label: "FRONT VIEW", sub: "240Hz 4K QD-OLED Panel" },
+      { url: "/tech-monitor-back.png", label: "REAR VIEW", sub: "Glyph Exoskeleton & Ports" },
     ],
     accentColor: "#10B981", // Green
     notes: "4K 240HZ • 0.03MS • 99% DCI-P3",
@@ -190,10 +239,11 @@ export const products: Product[] = [
     rating: 4.96,
     reviews: 289,
     inStock: true,
-    variants: ["27-Inch 240Hz", "32-Inch 240Hz 4K", "Armored Heavy Stand"],
+    variants: ["27-Inch 240Hz", "32-Inch 240Hz 4K", "Reinforced Heavy Stand"],
   },
   {
     id: 6,
+    slug: "dac-pro",
     name: "APOCALYPSE DAC (PRO)",
     shortName: "DAC / AMP MATRIX",
     tagline: "BALANCED HI-FI TUBE EMULATOR",
@@ -227,6 +277,7 @@ export const products: Product[] = [
   },
   {
     id: 7,
+    slug: "cam-4k",
     name: "APOCALYPSE CAM (4K)",
     shortName: "STUDIO CAM 4K",
     tagline: "AI BROADCAST OPTICS // 60FPS",
@@ -234,17 +285,25 @@ export const products: Product[] = [
     price12oz: 13499.0,
     price: 9999.0,
     originalPrice: 14999.0,
-    image: "/tech-cam-4k.png",
+    image: "/hardware/cam-front.png",
+    images: [
+      "/hardware/cam-front.png",
+      "/hardware/cam-isometric.png",
+    ],
+    views: [
+      { url: "/hardware/cam-front.png", label: "VIEW 01 // FRONT", sub: "Sony STARVIS 2 4K Glass" },
+      { url: "/hardware/cam-isometric.png", label: "VIEW 02 // ANGLE", sub: "Articulated Clamp Mount" },
+    ],
     accentColor: "#E06D2D", // Orange
     notes: "SONY STARVIS 2 • 4K 60FPS • AI TRACKING",
     category: "PERIPHERALS",
     roastLevel: "Broadcast Grade Optics",
     description:
-      "1/1.8-inch Sony Starvis 2 ultra-low-light image sensor delivering crisp 4K 60FPS video with zero digital grain. Includes a physical mechanical sliding armor shutter for guaranteed hardware-level privacy.",
+      "1/1.8-inch Sony Starvis 2 ultra-low-light image sensor delivering crisp 4K 60FPS video with zero digital grain. Includes a physical mechanical sliding privacy shutter for guaranteed hardware-level privacy.",
     features: [
       "Sony STARVIS 2 4K Sensor",
       "Real-Time AI Facial Subject Tracking",
-      "Mechanical Physical Armor Privacy Shutter",
+      "Mechanical Physical Privacy Shutter",
       "Dual Stereo Beamforming Microphones",
     ],
     specs: [
@@ -260,14 +319,23 @@ export const products: Product[] = [
   },
   {
     id: 8,
-    name: "APOCALYPSE DESK PAD (ARMOR)",
-    shortName: "ARMOR DESK PAD",
+    slug: "deskpad-ballistic",
+    name: "APOCALYPSE DESK PAD (BALLISTIC)",
+    shortName: "BALLISTIC DESK PAD",
     tagline: "BALLISTIC CORDURA // 900X400",
     price6oz: 3499.0,
     price12oz: 4999.0,
     price: 3499.0,
     originalPrice: 5499.0,
-    image: "/tech-deskpad-armor.png",
+    image: "/hardware/deskpad-top.png",
+    images: [
+      "/hardware/deskpad-top.png",
+      "/hardware/deskpad-base.png",
+    ],
+    views: [
+      { url: "/hardware/deskpad-top.png", label: "VIEW 01 // TOP", sub: "Cordura 500D Precision Weave" },
+      { url: "/hardware/deskpad-base.png", label: "VIEW 02 // BASE", sub: "4mm Vulcanized Grip Base" },
+    ],
     accentColor: "#38BDF8", // Light Blue
     notes: "CORDURA 500D • HYDROPHOBIC • STITCHED EDGE",
     category: "PERIPHERALS",
@@ -317,7 +385,7 @@ export const testimonials = [
   },
   {
     id: 3,
-    quote: "The Nothing-inspired exposed transparent aesthetics paired with rugged mil-spec armor build quality is something nobody else in the tech industry is doing right now.",
+    quote: "The exposed transparent glyph aesthetics paired with rugged mil-spec unibody build quality is something nobody else in the tech industry is doing right now.",
     author: "DEVON K. // CREATIVE DIRECTOR",
     verified: true,
   },

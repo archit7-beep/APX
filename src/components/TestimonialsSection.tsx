@@ -17,7 +17,7 @@ const reviewData = [
     verified: true,
   },
   {
-    quote: "The Nothing-inspired exposed transparent aesthetics paired with rugged mil-spec armor build quality is something nobody else in the tech industry is doing right now.",
+    quote: "The exposed transparent glyph aesthetics paired with rugged mil-spec unibody build quality is something nobody else in the tech industry is doing right now.",
     author: "VIKRAM M. // CREATIVE DIRECTOR",
     verified: true,
   },

@@ -53,7 +53,7 @@ export default function PrivacyPage() {
               <span className="text-[#E06D2D]">02.</span> ORDER &amp; ENCRYPTED IDENTITY HANDLING
             </h2>
             <p>
-              When you purchase gear, we only collect what is strictly necessary to physically launch the armored parcel to your shipping coordinates in India. Passwords are encrypted with salted multi-round bcrypt algorithms, and payment tokens are processed via PCI-DSS compliant Razorpay rails. We never see or store your raw card numbers.
+              When you purchase gear, we only collect what is strictly necessary to physically launch the secure parcel to your shipping coordinates in India. Passwords are encrypted with salted multi-round bcrypt algorithms, and payment tokens are processed via PCI-DSS compliant Razorpay rails. We never see or store your raw card numbers.
             </p>
           </div>
 

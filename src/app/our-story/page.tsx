@@ -51,7 +51,7 @@ export default function OurStoryPage() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
           >
-            Transparent engineering. Mil-spec armor. Zero planned obsolescence.
+            Transparent engineering. Mil-spec durability. Zero planned obsolescence.
           </motion.p>
         </div>
       </div>

@@ -13,7 +13,9 @@ import ProductReviewsSection from "@/components/ProductReviewsSection";
 export default function ProductDetailPage() {
   const params = useParams();
   const idStr = Array.isArray(params.id) ? params.id[0] : params.id;
-  const product = products.find((p) => p.id === parseInt(idStr || "1"));
+  const product = products.find(
+    (p) => p.slug === idStr || p.id.toString() === idStr || p.id === parseInt(idStr || "1")
+  );
 
   if (!product) return notFound();
 
@@ -48,12 +50,19 @@ export default function ProductDetailPage() {
   const [selectedView, setSelectedView] = useState<number>(0);
   const viewsList = [
     { type: "pouch", label: "RETAIL POUCH", sub: "3D Packaging", image: null },
-    ...(product.images || []).map((imgUrl, idx) => ({
-      type: "image",
-      label: idx === 0 ? "FRONT VIEW" : idx === 1 ? "BACK VIEW" : `VIEW ${idx + 1}`,
-      sub: idx === 0 ? "240Hz QD-OLED" : idx === 1 ? "Glyph Exoskeleton" : `Angle ${idx + 1}`,
-      image: imgUrl,
-    })),
+    ...(product.views
+      ? product.views.map((v) => ({
+          type: "image",
+          label: v.label,
+          sub: v.sub,
+          image: v.url,
+        }))
+      : (product.images || []).map((imgUrl, idx) => ({
+          type: "image",
+          label: idx === 0 ? "FRONT VIEW" : idx === 1 ? "BACK VIEW" : `VIEW ${idx + 1}`,
+          sub: idx === 0 ? "Hardware Unit" : `Angle ${idx + 1}`,
+          image: imgUrl,
+        }))),
   ];
 
   return (
@@ -170,10 +179,10 @@ export default function ProductDetailPage() {
                           </div>
                         )}
                       </div>
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider block">
-                        {idx === 0 ? "1. POUCH" : idx === 1 ? "2. FRONT" : idx === 2 ? "3. BACK" : `${idx + 1}. VIEW`}
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider block truncate w-full text-center">
+                        {idx === 0 ? "1. POUCH" : `${idx + 1}. ${view.label.replace(/^VIEW \d+ \/\/ /, "")}`}
                       </span>
-                      <span className={`font-mono text-[9px] truncate w-full ${isSelected ? "text-white/60" : "text-black/50"}`}>
+                      <span className={`font-mono text-[9px] truncate w-full text-center ${isSelected ? "text-white/60" : "text-black/50"}`}>
                         {view.sub}
                       </span>
                     </button>

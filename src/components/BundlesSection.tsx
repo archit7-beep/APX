@@ -18,7 +18,9 @@ function TriplePouchGraphic({ product, tier }: BundlePouchGroupProps) {
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative w-full h-[220px] sm:h-[240px] flex items-center justify-center cursor-pointer select-none group"
+      onTouchStart={() => setHovered(true)}
+      onTouchEnd={() => setTimeout(() => setHovered(false), 1200)}
+      className="relative w-full h-[220px] sm:h-[240px] flex items-center justify-center cursor-pointer select-none group touch-manipulation"
     >
       {/* Background glow */}
       <div
@@ -244,7 +246,7 @@ export default function BundlesSection() {
 
                 {/* Description */}
                 <p className="font-mono text-white/70 text-xs sm:text-sm mt-4 leading-relaxed max-w-xl">
-                  Every flagship unit in the Apocalypse lineup, from rapid-trigger Hall Effect keyboards and transparent 140W GaN power bricks to 4K studio optics. Packed in a custom IP67 armored Pelican flight case. Equip your dream battlestation or deploy to someone who demands extreme hardware.
+                  Every flagship unit in the Apocalypse lineup, from rapid-trigger Hall Effect keyboards and transparent 140W GaN power bricks to 4K studio optics. Packed in a custom IP67 reinforced Pelican flight case. Equip your dream battlestation or deploy to someone who demands extreme hardware.
                 </p>
               </div>
 
@@ -435,7 +437,7 @@ export default function BundlesSection() {
                         {product.shortName} BUNDLE
                       </div>
                       <Link
-                        href={`/shop/${product.id}`}
+                        href={`/shop/${product.slug || product.id}`}
                         className="w-6 h-6 rounded-full border border-black/20 flex items-center justify-center font-mono text-[10px] font-bold text-black/60 hover:text-black hover:border-black transition-colors"
                         title="View Hardware Telemetry"
                       >
@@ -518,7 +520,7 @@ export default function BundlesSection() {
               <div className="p-4 rounded-xl bg-[#E06D2D]/10 border border-[#E06D2D]/30 flex items-center gap-3">
                 <span className="text-xl">🎁</span>
                 <div className="font-mono text-xs text-[#F4F1ED]">
-                  <strong>BONUS TACTICAL ACCESSORIES:</strong> Includes braided Kevlar USB-C 240W cables, titanium switch puller, micro-fiber lens cloth, and 2-Year Apocalypse Armor Warranty across India.
+                  <strong>BONUS TACTICAL ACCESSORIES:</strong> Includes braided Kevlar USB-C 240W cables, titanium switch puller, micro-fiber lens cloth, and 2-Year Apocalypse Hardware Warranty across India.
                 </div>
               </div>
             </div>

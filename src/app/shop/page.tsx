@@ -1,19 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { products, categories } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import WavyDivider from "@/components/WavyDivider";
 import BundlesSection from "@/components/BundlesSection";
 
-export default function ShopPage() {
+function ShopContent() {
+  const searchParams = useSearchParams();
+  const catParam = searchParams.get("category");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [sortBy, setSortBy] = useState("Featured");
+
+  useEffect(() => {
+    if (catParam) {
+      const match = categories.find(
+        (c) => c.toUpperCase() === catParam.toUpperCase()
+      );
+      if (match) {
+        setActiveCategory(match);
+      }
+    }
+  }, [catParam]);
 
   const filtered = (
     activeCategory === "ALL"
       ? products
-      : products.filter((p) => p.category === activeCategory)
+      : products.filter((p) => p.category.toUpperCase() === activeCategory.toUpperCase())
   ).sort((a, b) => {
     if (sortBy === "Price: Low to High") return a.price6oz - b.price6oz;
     if (sortBy === "Price: High to Low") return b.price6oz - a.price6oz;
@@ -39,7 +53,7 @@ export default function ShopPage() {
             ALL HARDWARE &amp; <span className="text-[#E06D2D]">PERIPHERALS</span>
           </h1>
           <p className="font-mono text-white/60 text-xs sm:text-sm mt-4 max-w-xl leading-relaxed">
-            Small-batch, military-grade electronics engineered with transparent Nothing-inspired glyph aesthetics and heavy-duty armor chassis. Built to outlast.
+            Small-batch, military-grade electronics engineered with transparent glyph aesthetics and heavy-duty unibody chassis. Built to outlast.
           </p>
         </div>
       </div>
@@ -107,5 +121,13 @@ export default function ShopPage() {
       {/* Bottom padding before footer */}
       <div className="h-12 bg-[#F4F1ED]" />
     </div>
+  );
+}
+
+export default function ShopPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F4F1ED]" />}>
+      <ShopContent />
+    </Suspense>
   );
 }

@@ -10,7 +10,7 @@ const collections = [
     title: "HEADSETS &\nAUDIO",
     description: "Surround yourself with sound that matters.",
     image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=800&auto=format&fit=crop",
-    href: "/shop?category=Audio",
+    href: "/shop?category=AUDIO",
     accent: "#E06D2D",
     count: "12 Products",
   },
@@ -18,7 +18,7 @@ const collections = [
     title: "PERIPHERALS\n& INPUT",
     description: "Control your world with precision instruments.",
     image: "https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=800&auto=format&fit=crop",
-    href: "/shop?category=Peripherals",
+    href: "/shop?category=PERIPHERALS",
     accent: "#27A1DD",
     count: "18 Products",
   },
@@ -26,7 +26,7 @@ const collections = [
     title: "DISPLAYS &\nMONITORS",
     description: "See the world in 4K clarity.",
     image: "https://images.unsplash.com/photo-1527443224154-c4a573d5f5ea?q=80&w=800&auto=format&fit=crop",
-    href: "/shop?category=Displays",
+    href: "/shop?category=DISPLAYS",
     accent: "#22C55E",
     count: "7 Products",
   },
@@ -36,9 +36,9 @@ export default function CollectionsSection() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const smoothY = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-  const y1 = useTransform(smoothY, [0, 1], [-40, 40]);
-  const y2 = useTransform(smoothY, [0, 1], [40, -40]);
-  const y3 = useTransform(smoothY, [0, 1], [-20, 20]);
+  const y1 = useTransform(smoothY, [0, 1], [-30, 30]);
+  const y2 = useTransform(smoothY, [0, 1], [30, -30]);
+  const y3 = useTransform(smoothY, [0, 1], [-15, 15]);
 
   const yValues = [y1, y2, y3];
 

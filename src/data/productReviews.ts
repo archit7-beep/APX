@@ -38,7 +38,7 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       location: "Bengaluru, KA",
       date: "JAN 28, 2026",
       verified: true,
-      tierUsed: "Matte Black Armor",
+      tierUsed: "Matte Black Stealth",
     },
     {
       id: 103,
@@ -57,9 +57,9 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       id: 104,
       productId: 1,
       rating: 5,
-      title: "Nothing else comes close in this price bracket",
+      title: "No other audio hardware comes close in this price bracket",
       comment:
-        "The Nothing-inspired exposed hardware aesthetic combined with real audiophile acoustics makes these an easy 10/10. The companion web telemetry tool allows custom EQ curves stored directly on the onboard EEPROM.",
+        "The exposed transparent hardware aesthetic combined with real audiophile acoustics makes these an easy 10/10. The companion web telemetry tool allows custom EQ curves stored directly on the onboard EEPROM.",
       author: "Tanmay Joshi",
       location: "Pune, MH",
       date: "DEC 30, 2025",
@@ -107,7 +107,7 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       location: "Pune, MH",
       date: "JAN 19, 2026",
       verified: true,
-      tierUsed: "Clicky Armor HE (Pro)",
+      tierUsed: "Clicky Tactile HE (Pro)",
     },
     {
       id: 204,
@@ -145,7 +145,7 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       rating: 5,
       title: "PAW3395 tracking on glass and Cordura is 1:1 flawless",
       comment:
-        "Zero sensor spinouts, 26,000 DPI with instantaneous optical switches that will never double click. The virgin grade PTFE skates glide effortlessly across the Apocalypse Armor desk pad.",
+        "Zero sensor spinouts, 26,000 DPI with instantaneous optical switches that will never double click. The virgin grade PTFE skates glide effortlessly across the Apocalypse Ballistic desk pad.",
       author: "Arjun Mehta",
       location: "Mumbai, MH",
       date: "JAN 31, 2026",
@@ -199,7 +199,7 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       id: 403,
       productId: 4,
       rating: 5,
-      title: "Indestructible armor shell with active safety cutoffs",
+      title: "Indestructible reinforced shell with active safety cutoffs",
       comment:
         "Over-voltage and short-circuit protection tested in my electrical lab in Pune. Clean DC output with near-zero ripple voltage. Essential gear for hardware devs.",
       author: "Manish Kothari",
@@ -242,14 +242,14 @@ export const productReviewsData: Record<number, ProductReview[]> = {
       id: 503,
       productId: 5,
       rating: 5,
-      title: "Heavy armored stand with single-cable 90W USB-C PD",
+      title: "Heavy reinforced stand with single-cable 90W USB-C PD",
       comment:
         "Plugged my laptop into the monitor via one cable: 4K 240Hz video, data hub, and 90W fast charging all running simultaneously through DisplayPort 2.1.",
       author: "Prateek Deshpande",
       location: "Pune, MH",
       date: "JAN 08, 2026",
       verified: true,
-      tierUsed: "Armored Heavy Stand (Pro)",
+      tierUsed: "Reinforced Heavy Stand (Pro)",
     },
   ],
 
@@ -339,7 +339,7 @@ export const productReviewsData: Record<number, ProductReview[]> = {
     },
   ],
 
-  // 8. APOCALYPSE DESK PAD (ARMOR)
+  // 8. APOCALYPSE DESK PAD (BALLISTIC)
   8: [
     {
       id: 801,

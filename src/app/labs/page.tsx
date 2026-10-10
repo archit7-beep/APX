@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { MapPin, Clock, Phone, ArrowRight, Cpu, Wrench } from "lucide-react";
+import { MapPin, Clock, Phone, ArrowRight } from "lucide-react";
 import WavyDivider from "@/components/WavyDivider";
 
 const stores = [
@@ -36,7 +36,7 @@ const stores = [
   },
 ];
 
-export default function CafesPage() {
+export default function LabsPage() {
   return (
     <div className="min-h-screen bg-[#F4F1ED] select-none">
       {/* Top spacing */}

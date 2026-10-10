@@ -7,7 +7,7 @@ import WavyDivider from "./WavyDivider";
 const features = [
   {
     title: "MIL-SPEC CERTIFIED",
-    desc: "Third-party certified aerospace tolerances. Nothing synthetic or flimsy, ever.",
+    desc: "Third-party certified aerospace tolerances. Zero synthetic or flimsy materials, ever.",
     accentColor: "#22C55E", // neon green
     icon: (
       <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

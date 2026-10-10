@@ -18,6 +18,25 @@ export default function SpotlightBestSellers() {
   const current = bestSellers[index];
   const leftItem = bestSellers[(index - 1 + bestSellers.length) % bestSellers.length];
   const rightItem = bestSellers[(index + 1) % bestSellers.length];
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length > 0) {
+      setTouchStartX(e.touches[0].clientX);
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null || e.changedTouches.length === 0) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartX - touchEndX;
+    if (diff > 45) {
+      next(); // Swiped left -> next
+    } else if (diff < -45) {
+      prev(); // Swiped right -> prev
+    }
+    setTouchStartX(null);
+  };
 
   return (
     <section className="relative bg-[#111111] text-white py-24 px-6 md:px-12 overflow-hidden select-none">
@@ -33,7 +52,11 @@ export default function SpotlightBestSellers() {
         </div>
 
         {/* Carousel with Cyan Halftone Spotlight Beam */}
-        <div className="relative w-full max-w-[900px] h-[580px] flex items-center justify-center">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative w-full max-w-[900px] h-[580px] flex items-center justify-center touch-pan-y"
+        >
 
           {/* Cyan Halftone Dot Spotlight Cone (Centered Behind Item) */}
           <div
@@ -119,7 +142,7 @@ export default function SpotlightBestSellers() {
                   className="absolute -bottom-3 -right-10 z-40"
                 >
                   <Link
-                    href={`/shop/${current.id}`}
+                    href={`/shop/${current.slug || current.id}`}
                     className="inline-flex items-center gap-2 bg-[#F4F1ED] hover:bg-white text-black font-bebas text-2xl tracking-widest px-6 py-2.5 rounded-xl border-2 border-black neo-shadow btn-neo-hover"
                   >
                     LEARN MORE

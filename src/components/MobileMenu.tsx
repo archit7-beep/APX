@@ -10,7 +10,7 @@ const menuItems = [
   { id: "01", label: "HOME", href: "/" },
   { id: "02", label: "SHOP GEAR", href: "/shop" },
   { id: "03", label: "OUR STORY", href: "/our-story" },
-  { id: "04", label: "LOCATIONS", href: "/cafes" },
+  { id: "04", label: "LOCATIONS", href: "/labs" },
   { id: "05", label: "BLOG POSTS", href: "/blog" },
   { id: "06", label: "CONTACT", href: "/contact" },
 ];
@@ -105,7 +105,7 @@ export default function MobileMenu({
             <div className="space-y-4 pt-2">
               {/* Order Pickup Card */}
               <Link
-                href="/cafes"
+                href="/labs"
                 onClick={onClose}
                 className="bg-[#1a1a1a] rounded-2xl p-5 border-2 border-black text-white relative flex justify-between items-center shadow-[4px_4px_0px_0px_#111111] hover:scale-[1.02] transition-all cursor-pointer group block"
               >
@@ -146,7 +146,7 @@ export default function MobileMenu({
                     VISIT
                   </span>
                   <Link
-                    href="/cafes"
+                    href="/labs"
                     onClick={onClose}
                     className="font-mono text-xs font-bold text-black underline underline-offset-4 decoration-black/80 hover:text-white transition-colors"
                   >

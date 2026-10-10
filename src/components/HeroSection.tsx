@@ -99,7 +99,7 @@ export default function HeroSection() {
                 <span className="wiggle-text">ACQUIRE ARSENAL</span>
               </Link>
               <Link
-                href="/cafes"
+                href="/labs"
                 className="flex items-center gap-2 font-dm-mono font-bold uppercase tracking-widest text-sm text-black hover:text-[#E06D2D] transition-colors group cursor-pointer"
               >
                 <span className="underline underline-offset-4 decoration-2">VISIT THE LABS</span>

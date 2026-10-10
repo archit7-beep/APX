@@ -294,7 +294,7 @@ export default function TechRevolutionSection() {
           ctx.arc(-p.width / 2 + 6, -p.height / 2 + 6, 2.5, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.type === "glyph") {
-          // Nothing-Inspired Glowing Glyph Lens Disc
+          // Tactical Glowing Glyph Lens Disc
           ctx.fillStyle = "#18181B";
           ctx.strokeStyle = "#FFFFFF";
           ctx.lineWidth = 2;
@@ -318,7 +318,7 @@ export default function TechRevolutionSection() {
           ctx.arc(p.width / 4, p.height / 4, 3, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Heavy Armor Power Inductor / Capacitor
+          // Heavy Duty Solid-State Power Inductor / Capacitor
           ctx.fillStyle = "#E06D2D";
           ctx.strokeStyle = "#111111";
           ctx.lineWidth = 2;
@@ -376,6 +376,28 @@ export default function TechRevolutionSection() {
     mouseRef.current.active = true;
   };
 
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!canvasRef.current || e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const rect = canvasRef.current.getBoundingClientRect();
+    const currentX = touch.clientX - rect.left;
+    const currentY = touch.clientY - rect.top;
+
+    if (mouseRef.current.prevX === -1000) {
+      mouseRef.current.prevX = currentX;
+      mouseRef.current.prevY = currentY;
+    }
+
+    mouseRef.current.vx = currentX - mouseRef.current.prevX;
+    mouseRef.current.vy = currentY - mouseRef.current.prevY;
+    mouseRef.current.prevX = currentX;
+    mouseRef.current.prevY = currentY;
+
+    mouseRef.current.x = currentX;
+    mouseRef.current.y = currentY;
+    mouseRef.current.active = true;
+  };
+
   const handleMouseLeave = () => {
     mouseRef.current.active = false;
     mouseRef.current.x = -1000;
@@ -405,13 +427,38 @@ export default function TechRevolutionSection() {
     });
   };
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!canvasRef.current || e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const rect = canvasRef.current.getBoundingClientRect();
+    const clickX = touch.clientX - rect.left;
+    const clickY = touch.clientY - rect.top;
+
+    particlesRef.current.forEach((p) => {
+      const dx = p.x - clickX;
+      const dy = p.y - clickY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 220) {
+        const force = (1 - dist / 220) * 14;
+        const angle = Math.atan2(dy, dx);
+        p.vx += Math.cos(angle) * force;
+        p.vy += -Math.abs(force * 1.4) - 4; // Fling into air
+        p.vRot += (Math.random() - 0.5) * 0.3;
+      }
+    });
+  };
+
   return (
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleMouseLeave}
+      onTouchCancel={handleMouseLeave}
       onClick={handleClick}
-      className="relative bg-[#F4F1ED] select-none overflow-hidden cursor-pointer"
+      className="relative bg-[#F4F1ED] select-none overflow-hidden cursor-pointer touch-manipulation"
     >
       {/* ─── TOP WAVY TRANSITION ─── */}
       <WavyDivider position="top" colorDark="#111111" colorLight="#F4F1ED" />

@@ -17,6 +17,7 @@ export default function HeroCarousel() {
 
   const prev = () => setPos((p) => (p - 1 + n) % n);
   const next = () => setPos((p) => (p + 1) % n);
+  const activeProduct = heroPouchProducts[pos];
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -43,10 +44,32 @@ export default function HeroCarousel() {
     return { X, S, rotY, alpha, zIndex, isCenter: Math.abs(rel) < 0.2 };
   };
 
-  const activeProduct = heroPouchProducts[pos];
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length > 0) {
+      setTouchStartX(e.touches[0].clientX);
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null || e.changedTouches.length === 0) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartX - touchEndX;
+    if (diff > 45) {
+      next(); // Swiped left -> next product
+    } else if (diff < -45) {
+      prev(); // Swiped right -> prev product
+    }
+    setTouchStartX(null);
+  };
 
   return (
-    <div className="relative w-full max-w-[620px] h-[540px] flex items-center justify-center select-none perspective-[1200px]">
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full max-w-[620px] h-[540px] flex items-center justify-center select-none perspective-[1200px] touch-pan-y"
+    >
       {/* Left Navigation Arrow */}
       <button
         type="button"

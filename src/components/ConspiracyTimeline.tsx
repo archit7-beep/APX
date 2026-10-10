@@ -161,6 +161,7 @@ const electronicsTimelineCards = [
 export default function ConspiracyTimeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(1200);
 
   const updateProgress = useCallback(() => {
     if (!containerRef.current) return;
@@ -172,6 +173,7 @@ export default function ConspiracyTimeline() {
     const raw = -rect.top / scrollable;
     const clamped = Math.min(1, Math.max(0, raw));
     setProgress(clamped);
+    setViewportWidth(window.innerWidth);
   }, []);
 
   useEffect(() => {
@@ -186,8 +188,8 @@ export default function ConspiracyTimeline() {
   }, [updateProgress]);
 
   const totalCards = electronicsTimelineCards.length;
-  // Spacing between cards in horizontal pixel units
-  const cardStep = 480;
+  // Responsive spacing between cards: tailored for small mobile screens (320px-400px) and desktops
+  const cardStep = viewportWidth < 640 ? Math.min(330, Math.max(280, viewportWidth * 0.85)) : 480;
 
   // Map progress with 4% buffer at start and 6% buffer at end so Card 0 and Card 6 hold in center comfortably
   const effectiveProgress = Math.min(1, Math.max(0, (progress - 0.03) / 0.94));
@@ -214,7 +216,7 @@ export default function ConspiracyTimeline() {
         />
 
         {/* ─── CENTERED CIRCULAR ORBITAL CARDS (FULL SCREEN 100VH VIEW) ─── */}
-        <div className="relative z-10 w-full flex items-center justify-center h-[590px] overflow-visible">
+        <div className="relative z-10 w-full flex items-center justify-center h-[540px] md:h-[590px] overflow-visible">
           <div className="relative w-full h-full flex items-center justify-center">
             {electronicsTimelineCards.map((card, idx) => {
               // Normalized progress index for Card idx
@@ -227,11 +229,11 @@ export default function ConspiracyTimeline() {
               // Circular Orbital Arc Physics
               const u = diff;
               // Parabolic Bowl Arc Y: center is flat (0), sides curve up/down smoothly
-              const arcY = Math.pow(Math.min(3, Math.abs(u)), 2) * 32;
+              const arcY = Math.pow(Math.min(3, Math.abs(u)), 2) * (viewportWidth < 640 ? 18 : 32);
               // 3D yaw rotation Y (curving inward along circular path)
-              const rotY = -Math.max(-25, Math.min(25, u * 13));
+              const rotY = -Math.max(-25, Math.min(25, u * (viewportWidth < 640 ? 10 : 13)));
               // 3D roll rotation Z
-              const rotZ = Math.max(-15, Math.min(15, u * 5.5));
+              const rotZ = Math.max(-15, Math.min(15, u * (viewportWidth < 640 ? 4 : 5.5)));
               // Scale: 1.05x when dead center, gracefully scaled down to 0.88x on edges
               const scale = Math.max(0.86, 1.05 - Math.min(Math.abs(u) * 0.08, 0.22));
               // Stacking priority: center card on top
@@ -241,13 +243,13 @@ export default function ConspiracyTimeline() {
               return (
                 <div
                   key={idx}
-                  className="absolute w-[310px] sm:w-[350px] md:w-[380px] bg-[#F4F1ED] text-black rounded-[2.2rem] p-6 md:p-8 border-2 border-black flex flex-col justify-between select-none will-change-transform"
+                  className="absolute w-[285px] sm:w-[340px] md:w-[380px] bg-[#F4F1ED] text-black rounded-[2rem] md:rounded-[2.2rem] p-5 sm:p-6 md:p-8 border-2 border-black flex flex-col justify-between select-none will-change-transform"
                   style={{
                     transform: `translate3d(${xOffset}px, ${arcY}px, 0px) rotateZ(${rotZ}deg) rotateY(${rotY}deg) scale(${scale})`,
                     opacity: 1, // 100% SOLID - NO FADING
                     zIndex: zIndex,
                     boxShadow: isCenter
-                      ? "10px 10px 0px 0px #111111, 0px 25px 50px rgba(0,0,0,0.85)"
+                      ? "8px 8px 0px 0px #111111, 0px 20px 40px rgba(0,0,0,0.85)"
                       : "4px 4px 0px 0px #111111",
                     transition: "box-shadow 0.2s ease",
                   }}

@@ -141,7 +141,7 @@ export default function CartDrawer() {
 
       // 3. Configure and Launch Razorpay Checkout Modal (Direct Client Standard Mode)
       const options: any = {
-        key: orderData.key || "rzp_test_TmIwykmzURqxr8",
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderData.key || "rzp_live_TmLgpHi0YyFwpE",
         amount: orderData.amount, // amount in paise (e.g. 300 for ₹3)
         currency: "INR",
         name: "APOCALYPSE TECH LABS",

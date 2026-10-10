@@ -210,7 +210,7 @@ function getInitialData(): DatabaseSchema {
           name: "ZERO-G ULTRALIGHT MOUSE",
           price: 8999,
           quantity: 1,
-          variant: "Matte Black Armor (49g)",
+          variant: "Matte Black Stealth (49g)",
           serialNumber: "SN-ZG-2026-3391",
         },
       ],

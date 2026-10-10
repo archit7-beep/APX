@@ -133,7 +133,7 @@ At Apocalypse Tech, we believe that **if you can't open it, you don't own it**.
 2. **Modular Cable & Port Daughterboards**: USB-C ports experience the highest mechanical wear. On all Apocalypse products, the USB-C daughterboard is completely modular and swappable in 90 seconds.
 3. **Open Circuit Schematics**: We publish open-source schematic diagrams and PCB pinouts for every board assembled in our Pune lab.
 4. **Zero Battery Glue**: All battery packs sit in silicone-cushioned mechanical tension bays with quick-release pull tabs.
-5. **6063 Unibody Aluminum Armor**: CNC-milled chassis that survive 2-meter drops onto concrete without cracking.
+5. **6063 Unibody Aluminum Enclosure**: CNC-milled chassis that survive 2-meter drops onto concrete without cracking.
 `,
   },
   {

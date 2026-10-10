@@ -58,7 +58,7 @@ export default function TechProductPouch({
           </pattern>
         </defs>
 
-        {/* ─── POUCH SHADOW BACKDROP (ARMOR OFFSET) ─── */}
+        {/* ─── POUCH SHADOW BACKDROP (GLYPH OFFSET) ─── */}
         <rect
           x={isHovered ? "32" : "28"}
           y={isHovered ? "32" : "28"}
@@ -94,7 +94,7 @@ export default function TechProductPouch({
         {/* Top Pegboard Euro Slot */}
         <rect x="120" y="32" width="30" height="8" rx="4" fill="#000" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
 
-        {/* ─── TRANSPARENT NOTHING-INSPIRED HARDWARE WINDOW ─── */}
+        {/* ─── TRANSPARENT HARDWARE GLYPH WINDOW ─── */}
         <rect
           x="36"
           y="80"
@@ -133,7 +133,7 @@ export default function TechProductPouch({
           <rect x="55" y="35" width="68" height="68" rx="10" fill="#14161a" stroke={isHovered ? accentColor : "#2a2d35"} strokeWidth={isHovered ? "2" : "1.5"} className="transition-colors duration-300" />
           <rect x="63" y="43" width="52" height="52" rx="6" fill="#090a0c" stroke={accentColor} strokeWidth="1.5" />
           
-          {/* Nothing Glyph White LED Strip Bar (Glowing on Hover) */}
+          {/* Glyph White LED Strip Bar (Glowing on Hover) */}
           <rect
             x="70"
             y="52"
@@ -202,7 +202,7 @@ export default function TechProductPouch({
           className="transition-all duration-300"
         />
 
-        {/* ─── BRANDING & TYPOGRAPHY (NOTHING + ARMOR INSPIRED) ─── */}
+        {/* ─── BRANDING & TYPOGRAPHY ─── */}
         {/* Main APOCALYPSE Dot-Matrix / Industrial Stencil Header */}
         <text
           x="135"

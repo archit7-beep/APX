@@ -22,14 +22,30 @@ export default function Interactive3DTilt({
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rX = ((y - centerY) / centerY) * -12; // tilt angle
-    const rY = ((x - centerX) / centerX) * 12;
+    const rX = ((y - centerY) / centerY) * -14; // tilt angle
+    const rY = ((x - centerX) / centerX) * 14;
 
     setRotateX(rX);
     setRotateY(rY);
   };
 
-  const handleMouseLeave = () => {
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!ref.current || e.touches.length === 0) return;
+    const touch = e.touches[0];
+    const rect = ref.current.getBoundingClientRect();
+    const x = touch.clientX - rect.left;
+    const y = touch.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    const rX = ((y - centerY) / centerY) * -16;
+    const rY = ((x - centerX) / centerX) * 16;
+
+    setRotateX(rX);
+    setRotateY(rY);
+  };
+
+  const handleReset = () => {
     setRotateX(0);
     setRotateY(0);
   };
@@ -41,13 +57,17 @@ export default function Interactive3DTilt({
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={handleReset}
+      onTouchStart={() => {}}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleReset}
+      onTouchCancel={handleReset}
       style={{
         rotateX: springX,
         rotateY: springY,
         transformStyle: "preserve-3d",
       }}
-      className={`perspective-[1000px] cursor-pointer ${className}`}
+      className={`perspective-[1000px] cursor-pointer touch-manipulation ${className}`}
     >
       {children}
     </motion.div>

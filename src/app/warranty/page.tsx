@@ -212,7 +212,7 @@ export default function WarrantyPage() {
                   Ticket ID: <span className="font-bold text-[#E06D2D] text-sm">{ticketId}</span>
                 </p>
                 <p className="font-mono text-xs text-black/60 max-w-md mx-auto">
-                  Our Pune triage squad has logged your incident. A prepaid return slip and discreet armored box has been routed to your operative terminal.
+                  Our Pune triage squad has logged your incident. A prepaid return slip and discreet secure packaging has been routed to your operative terminal.
                 </p>
                 <button
                   type="button"
