@@ -5,6 +5,13 @@ import { createRazorpayOrder, RAZORPAY_KEY_ID } from "@/lib/razorpay";
 export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser(req);
+    if (!user) {
+      return NextResponse.json(
+        { error: "Operative authentication required. Please sign in to your account before proceeding to payment." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const { items, promoCode } = body;
 

@@ -4,7 +4,25 @@ import { useState, useEffect } from "react";
 import { useCartStore } from "@/store/cartStore";
 import { useAuthStore } from "@/store/authStore";
 import { loadRazorpayScript } from "@/lib/loadRazorpay";
-import { X, Trash2, ShoppingBag, ArrowRight, Plus, Minus, Tag, Check, AlertCircle, ShieldCheck } from "lucide-react";
+import {
+  X,
+  Trash2,
+  ShoppingBag,
+  ArrowRight,
+  Plus,
+  Minus,
+  Tag,
+  Check,
+  AlertCircle,
+  ShieldCheck,
+  Lock,
+  User,
+  LogIn,
+  UserPlus,
+  KeyRound,
+  Mail,
+  Phone
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 
@@ -17,12 +35,23 @@ declare global {
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart, total, itemCount } = useCartStore();
-  const { user } = useAuthStore();
+  const { user, login, register, checkAuth, isLoading: authLoading } = useAuthStore();
   const count = itemCount();
   const cartTotal = total();
   const router = useRouter();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  // Auth Gate Modal / Drawer State
+  const [showAuthGate, setShowAuthGate] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authName, setAuthName] = useState("");
+  const [authPhone, setAuthPhone] = useState("");
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSuccessMsg, setAuthSuccessMsg] = useState<string | null>(null);
 
   // Promo Code State
   const [promoInput, setPromoInput] = useState("");
@@ -34,6 +63,12 @@ export default function CartDrawer() {
   const promoDiscount = isSixSeven && items.length > 0 ? Math.max(0, cartTotal - 3) : 0;
 
   const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      checkAuth();
+    }
+  }, [isOpen, checkAuth]);
 
   // 20-second failure wait timer
   useEffect(() => {
@@ -81,8 +116,69 @@ export default function CartDrawer() {
     setPromoMessage(null);
   };
 
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSuccessMsg(null);
+    setAuthSubmitting(true);
+
+    try {
+      if (authMode === "login") {
+        if (!authEmail.trim() || !authPassword.trim()) {
+          setAuthError("Please provide both email and password.");
+          setAuthSubmitting(false);
+          return;
+        }
+        const res = await login(authEmail.trim(), authPassword);
+        if (!res.success) {
+          setAuthError(res.error || "Login failed. Please verify operative credentials.");
+        } else {
+          setAuthSuccessMsg("OPERATIVE IDENTIFIED. PROCEEDING TO PAYMENT...");
+          setShowAuthGate(false);
+        }
+      } else {
+        if (!authName.trim() || !authEmail.trim() || !authPassword.trim()) {
+          setAuthError("Please provide Name, Email, and Password.");
+          setAuthSubmitting(false);
+          return;
+        }
+        const res = await register(
+          authName.trim(),
+          authEmail.trim(),
+          authPassword,
+          authPhone.trim() || undefined
+        );
+        if (!res.success) {
+          setAuthError(res.error || "Registration failed. Email may already be registered.");
+        } else {
+          setAuthSuccessMsg("OPERATIVE PROFILE REGISTERED & LOGGED IN!");
+          setShowAuthGate(false);
+        }
+      }
+    } catch {
+      setAuthError("Network failure communicating with auth subsystem.");
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleFillDemoOperative = () => {
+    setAuthMode("login");
+    setAuthEmail("aarav@apocalypse.in");
+    setAuthPassword("operative2026");
+    setAuthError(null);
+  };
+
   const handleCheckout = async () => {
     if (items.length === 0 || countdown !== null) return;
+
+    // Block unauthenticated guest users from launching Razorpay
+    if (!user) {
+      setShowAuthGate(true);
+      setAuthError("OPERATIVE AUTH REQUIRED: Please log in or create an account before launching payment.");
+      return;
+    }
+
     setIsCheckingOut(true);
     setCheckoutError(null);
 
@@ -184,10 +280,9 @@ export default function CartDrawer() {
           }
         },
         prefill: {
-          name: user?.name || "Aarav Deshmukh",
-          email: user?.email || "aarav@apocalypse.in",
-          contact: user?.phone || "+91 98234 11099",
-          method: "upi",
+          ...(user?.name ? { name: user.name } : {}),
+          ...(user?.email ? { email: user.email } : {}),
+          ...(user?.phone ? { contact: user.phone } : {}),
         },
         notes: {
           merchant_order_id: orderData.orderId,
@@ -433,6 +528,176 @@ export default function CartDrawer() {
                   </div>
                 </div>
 
+                {/* ─── OPERATIVE AUTHENTICATION STATUS / GATE ─── */}
+                {!user ? (
+                  <div className="bg-[#111111] text-white p-4 rounded-2xl border-2 border-black space-y-3 neo-shadow-sm">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <div className="flex items-center gap-2">
+                        <Lock size={16} className="text-[#E06D2D]" />
+                        <span className="font-bebas text-lg tracking-wider text-[#E06D2D]">
+                          OPERATIVE LOGIN REQUIRED
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 bg-white/10 p-0.5 rounded-lg">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthMode("login");
+                            setAuthError(null);
+                          }}
+                          className={`font-mono text-[10px] font-bold px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                            authMode === "login" ? "bg-[#E06D2D] text-black" : "text-white/60 hover:text-white"
+                          }`}
+                        >
+                          SIGN IN
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthMode("register");
+                            setAuthError(null);
+                          }}
+                          className={`font-mono text-[10px] font-bold px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                            authMode === "register" ? "bg-[#E06D2D] text-black" : "text-white/60 hover:text-white"
+                          }`}
+                        >
+                          REGISTER
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="font-dm-mono text-[11px] text-white/70 leading-snug">
+                      Sign in or create an operative profile to bind hardware serials, telemetry warranties, and activate Razorpay checkout.
+                    </p>
+
+                    <form onSubmit={handleAuthSubmit} className="space-y-2.5">
+                      {authMode === "register" && (
+                        <>
+                          <div className="relative">
+                            <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                            <input
+                              type="text"
+                              placeholder="Operative Full Name *"
+                              value={authName}
+                              onChange={(e) => setAuthName(e.target.value)}
+                              className="w-full bg-white/5 border border-white/20 rounded-xl py-2 pl-9 pr-3 text-white placeholder:text-white/40 font-mono text-xs focus:outline-none focus:border-[#E06D2D]"
+                              required
+                            />
+                          </div>
+                          <div className="relative">
+                            <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                            <input
+                              type="tel"
+                              placeholder="Phone Number (e.g. +91 91234 56789)"
+                              value={authPhone}
+                              onChange={(e) => setAuthPhone(e.target.value)}
+                              className="w-full bg-white/5 border border-white/20 rounded-xl py-2 pl-9 pr-3 text-white placeholder:text-white/40 font-mono text-xs focus:outline-none focus:border-[#E06D2D]"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      <div className="relative">
+                        <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                        <input
+                          type="email"
+                          placeholder="Operative Email *"
+                          value={authEmail}
+                          onChange={(e) => setAuthEmail(e.target.value)}
+                          className="w-full bg-white/5 border border-white/20 rounded-xl py-2 pl-9 pr-3 text-white placeholder:text-white/40 font-mono text-xs focus:outline-none focus:border-[#E06D2D]"
+                          required
+                        />
+                      </div>
+
+                      <div className="relative">
+                        <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                        <input
+                          type="password"
+                          placeholder="Access Password *"
+                          value={authPassword}
+                          onChange={(e) => setAuthPassword(e.target.value)}
+                          className="w-full bg-white/5 border border-white/20 rounded-xl py-2 pl-9 pr-3 text-white placeholder:text-white/40 font-mono text-xs focus:outline-none focus:border-[#E06D2D]"
+                          required
+                        />
+                      </div>
+
+                      {authError && (
+                        <div className="p-2 bg-red-950/70 border border-red-500/50 rounded-lg text-red-300 font-mono text-[10.5px] flex items-center gap-1.5">
+                          <AlertCircle size={13} className="shrink-0 text-red-400" />
+                          <span>{authError}</span>
+                        </div>
+                      )}
+
+                      {authSuccessMsg && (
+                        <div className="p-2 bg-emerald-950/70 border border-emerald-500/50 rounded-lg text-emerald-300 font-mono text-[10.5px] flex items-center gap-1.5">
+                          <Check size={13} className="shrink-0 text-emerald-400" />
+                          <span>{authSuccessMsg}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="submit"
+                          disabled={authSubmitting}
+                          className="flex-1 bg-[#E06D2D] hover:bg-[#c95c20] text-black font-bebas text-lg tracking-wider py-2.5 px-4 rounded-xl border border-black transition-all cursor-pointer flex items-center justify-center gap-2 font-bold disabled:opacity-50"
+                        >
+                          {authSubmitting ? (
+                            <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                          ) : authMode === "login" ? (
+                            <>
+                              <LogIn size={15} />
+                              <span>SIGN IN &amp; UNLOCK CHECKOUT</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserPlus size={15} />
+                              <span>REGISTER &amp; UNLOCK CHECKOUT</span>
+                            </>
+                          )}
+                        </button>
+
+                        {authMode === "login" && (
+                          <button
+                            type="button"
+                            onClick={handleFillDemoOperative}
+                            className="px-3 py-2.5 bg-white/10 hover:bg-white/20 text-white/90 font-mono text-[10px] rounded-xl border border-white/20 transition-colors cursor-pointer shrink-0 font-bold"
+                            title="Auto-fill demo test credentials"
+                          >
+                            ⚡ DEMO
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  <div className="p-3 bg-emerald-50 border-2 border-emerald-400 rounded-xl flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                        <ShieldCheck size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-800 font-bold uppercase tracking-wider">
+                          <span>OPERATIVE AUTHENTICATED</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                        </div>
+                        <p className="font-mono text-xs text-black font-bold truncate">
+                          {user.name} <span className="text-black/50 font-normal">({user.email})</span>
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeCart();
+                        router.push("/account");
+                      }}
+                      className="text-emerald-900 hover:text-black font-mono text-[11px] font-bold underline underline-offset-2 shrink-0 ml-2 cursor-pointer"
+                    >
+                      Portal →
+                    </button>
+                  </div>
+                )}
+
                 {/* 20-Second Failure Countdown Banner */}
                 {countdown !== null && (
                   <div className="p-3 bg-amber-50 border-2 border-amber-400 rounded-xl text-amber-900 font-mono text-[11px] font-bold flex items-center justify-between shadow-sm animate-pulse">
@@ -455,22 +720,35 @@ export default function CartDrawer() {
                 )}
 
                 {/* Checkout Button */}
-                <button
-                  onClick={handleCheckout}
-                  disabled={isCheckingOut || countdown !== null}
-                  className="w-full bg-[#E06D2D] text-white font-bebas text-xl tracking-wider py-4 border-2 border-black rounded-xl neo-shadow btn-neo-hover flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {isCheckingOut ? (
-                    <div className="w-6 h-6 border-2 border-white border-t-black rounded-full animate-spin" />
-                  ) : countdown !== null ? (
-                    <span>WAITING RETRY ({countdown}s)</span>
-                  ) : (
-                    <>
-                      <span>PAY VIA RAZORPAY (₹{finalTotal.toLocaleString("en-IN")})</span>
-                      <ArrowRight size={20} />
-                    </>
-                  )}
-                </button>
+                {user ? (
+                  <button
+                    onClick={handleCheckout}
+                    disabled={isCheckingOut || countdown !== null}
+                    className="w-full bg-[#E06D2D] text-white font-bebas text-xl tracking-wider py-4 border-2 border-black rounded-xl neo-shadow btn-neo-hover flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    {isCheckingOut ? (
+                      <div className="w-6 h-6 border-2 border-white border-t-black rounded-full animate-spin" />
+                    ) : countdown !== null ? (
+                      <span>WAITING RETRY ({countdown}s)</span>
+                    ) : (
+                      <>
+                        <span>PAY VIA RAZORPAY (₹{finalTotal.toLocaleString("en-IN")})</span>
+                        <ArrowRight size={20} />
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthError("Please fill in your credentials above to proceed with payment.");
+                    }}
+                    className="w-full bg-[#1a1a1a] text-[#E06D2D] font-bebas text-xl tracking-wider py-4 border-2 border-black rounded-xl neo-shadow flex items-center justify-center gap-2 cursor-pointer hover:bg-black transition-colors"
+                  >
+                    <Lock size={18} />
+                    <span>SIGN IN ABOVE TO PAY (₹{finalTotal.toLocaleString("en-IN")})</span>
+                  </button>
+                )}
 
                 {/* Test Mode Domestic Instrument Tip */}
                 <div className="p-2.5 bg-black/5 rounded-xl border border-black/10 font-mono text-[10px] text-black/70 space-y-1">
