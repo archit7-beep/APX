@@ -1,0 +1,362 @@
+{
+  "users": [
+    {
+      "id": "usr_demo_01",
+      "name": "Aarav Deshmukh",
+      "email": "aarav@apocalypse.in",
+      "passwordHash": "$2b$10$Hkw7gEsEJE8cLGHewNmz3utmJ.q8W5CEKHJl503z1BYebJcY36oui",
+      "role": "user",
+      "phone": "+91 98234 11099",
+      "shippingAddress": {
+        "street": "Plot 42, Hinjawadi Phase 2, IT Park Road",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411057",
+        "country": "India"
+      },
+      "memberSince": "NOV 2025",
+      "loyaltyTier": "OPERATIVE",
+      "points": 1450
+    },
+    {
+      "id": "usr_archit_01",
+      "name": "Archit Sali",
+      "email": "archit@apocalypse.in",
+      "passwordHash": "$2b$10$Hkw7gEsEJE8cLGHewNmz3uZqtZ1QNaNAEE0o1DIhJNbBXHwE70ekW",
+      "role": "admin",
+      "phone": "+91 99220 88310",
+      "shippingAddress": {
+        "street": "14 Lane 5, Koregaon Park Acoustic Lab",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411001",
+        "country": "India"
+      },
+      "memberSince": "JAN 2024",
+      "loyaltyTier": "ELITE ARCHITECT",
+      "points": 9850
+    }
+  ],
+  "orders": [
+    {
+      "id": "APX-53225-IN",
+      "userId": "usr_archit_01",
+      "createdAt": "2026-10-10T19:55:52.946Z",
+      "status": "PROCESSING",
+      "trackingNumber": "BLUEDART-2559649727",
+      "carrier": "BlueDart Express (Tactical Air)",
+      "estimatedDelivery": "IN 2-3 BUSINESS DAYS",
+      "dispatchLocation": "Hinjawadi Cleanroom Lab 01, Pune, MH",
+      "items": [
+        {
+          "id": 4,
+          "name": "APOCALYPSE POWER (140W)",
+          "price": 5999,
+          "quantity": 1,
+          "variant": "BASE",
+          "image": "/tech-4.png",
+          "serialNumber": "SN-APO-2026-7774A"
+        }
+      ],
+      "subtotal": 5999,
+      "shippingFee": 0,
+      "discount": 5996,
+      "total": 3,
+      "shippingAddress": {
+        "name": "Archit Sali",
+        "phone": "+91 99220 88310",
+        "street": "14 Lane 5, Koregaon Park Acoustic Lab",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411001"
+      },
+      "paymentMethod": "Razorpay UPI/Card [pay_TmKPmmpGEizSjd]",
+      "paymentStatus": "PAID",
+      "timeline": [
+        {
+          "step": "RAZORPAY PAYMENT VERIFIED & ESCROW CLEARED",
+          "date": "OCT 11, 01:25 AM",
+          "completed": true,
+          "description": "Transaction pay_TmKPmmpGEizSjd authenticated. Hardware payload sent to Pune SMT line."
+        },
+        {
+          "step": "SMT SURFACE MOUNT ASSEMBLY & QA BENCH",
+          "date": "IN QUEUE",
+          "completed": false,
+          "description": "Acoustic frequency and zero-latency hardware tests pending."
+        },
+        {
+          "step": "MIL-SPEC SEAL & COURIER DISPATCH",
+          "date": "PENDING",
+          "completed": false,
+          "description": "Sealed in ESD anti-static packaging with BlueDart tracking."
+        }
+      ]
+    },
+    {
+      "id": "APX-72417-IN",
+      "userId": "usr_archit_01",
+      "createdAt": "2026-10-10T18:31:14.023Z",
+      "status": "PROCESSING",
+      "trackingNumber": "BLUEDART-2031506637",
+      "carrier": "BlueDart Express (Tactical Air)",
+      "estimatedDelivery": "IN 2-3 BUSINESS DAYS",
+      "dispatchLocation": "Hinjawadi Cleanroom Lab 01, Pune, MH",
+      "items": [
+        {
+          "id": 11,
+          "name": "APOCALYPSE EAR (ULTRA) (BASE)",
+          "price": 11999,
+          "quantity": 1,
+          "variant": "BASE",
+          "image": "/tech-ear-ultra.png",
+          "serialNumber": "SN-APO-2026-6620A"
+        },
+        {
+          "id": 21,
+          "name": "APOCALYPSE MECH 65 (HE) (BASE)",
+          "price": 15999,
+          "quantity": 1,
+          "variant": "BASE",
+          "image": "/tech-mech-65.png",
+          "serialNumber": "SN-APO-2026-4564B"
+        },
+        {
+          "id": 41,
+          "name": "APOCALYPSE POWER (140W) (BASE)",
+          "price": 5999,
+          "quantity": 1,
+          "variant": "BASE",
+          "image": "/tech-power-gan.png",
+          "serialNumber": "SN-APO-2026-3405C"
+        }
+      ],
+      "subtotal": 33997,
+      "shippingFee": 0,
+      "discount": 33994,
+      "total": 3,
+      "shippingAddress": {
+        "name": "Archit Sali",
+        "phone": "+91 99220 88310",
+        "street": "14 Lane 5, Koregaon Park Acoustic Lab",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411001"
+      },
+      "paymentMethod": "UPI / Razorpay (Instant)",
+      "paymentStatus": "PAID",
+      "timeline": [
+        {
+          "step": "ORDER PLACED & ENCRYPTED TELEMETRY",
+          "date": "OCT 11, 12:01 AM",
+          "completed": true,
+          "description": "Hardware acquisition verified. Payload dispatched to Hinjawadi Cleanroom SMT bench."
+        },
+        {
+          "step": "SMT SURFACE MOUNT ASSEMBLY & QA BENCH",
+          "date": "IN QUEUE",
+          "completed": false,
+          "description": "Acoustic frequency and zero-latency hardware tests pending."
+        },
+        {
+          "step": "MIL-SPEC SEAL & COURIER DISPATCH",
+          "date": "PENDING",
+          "completed": false,
+          "description": "Sealed in ESD anti-static packaging with BlueDart tracking."
+        }
+      ]
+    },
+    {
+      "id": "APX-31372-IN",
+      "userId": "guest",
+      "createdAt": "2026-10-10T18:30:45.711Z",
+      "status": "PROCESSING",
+      "trackingNumber": "BLUEDART-9221243449",
+      "carrier": "BlueDart Express (Tactical Air)",
+      "estimatedDelivery": "IN 2-3 BUSINESS DAYS",
+      "dispatchLocation": "Hinjawadi Cleanroom Lab 01, Pune, MH",
+      "items": [
+        {
+          "id": 2,
+          "name": "APOCALYPSE MECH 65 (HE)",
+          "price": 15999,
+          "quantity": 2,
+          "variant": "BASE",
+          "image": "/tech-2.png",
+          "serialNumber": "SN-APO-2026-6608A"
+        },
+        {
+          "id": 4,
+          "name": "APOCALYPSE POWER (140W)",
+          "price": 5999,
+          "quantity": 1,
+          "variant": "BASE",
+          "image": "/tech-4.png",
+          "serialNumber": "SN-APO-2026-9878B"
+        }
+      ],
+      "subtotal": 37997,
+      "shippingFee": 0,
+      "discount": 37994,
+      "total": 3,
+      "shippingAddress": {
+        "name": "Operative Customer",
+        "phone": "+91 98000 00000",
+        "street": "Hinjawadi Infotech Cleanroom",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411057"
+      },
+      "paymentMethod": "UPI / Razorpay (Instant)",
+      "paymentStatus": "PAID",
+      "timeline": [
+        {
+          "step": "ORDER PLACED & ENCRYPTED TELEMETRY",
+          "date": "OCT 11, 12:00 AM",
+          "completed": true,
+          "description": "Hardware acquisition verified. Payload dispatched to Hinjawadi Cleanroom SMT bench."
+        },
+        {
+          "step": "SMT SURFACE MOUNT ASSEMBLY & QA BENCH",
+          "date": "IN QUEUE",
+          "completed": false,
+          "description": "Acoustic frequency and zero-latency hardware tests pending."
+        },
+        {
+          "step": "MIL-SPEC SEAL & COURIER DISPATCH",
+          "date": "PENDING",
+          "completed": false,
+          "description": "Sealed in ESD anti-static packaging with BlueDart tracking."
+        }
+      ]
+    },
+    {
+      "id": "APX-88219-IN",
+      "userId": "usr_demo_01",
+      "createdAt": "2026-03-28T10:30:00Z",
+      "status": "IN TRANSIT",
+      "trackingNumber": "BLUEDART-9921473921",
+      "carrier": "BlueDart Express (Tactical Air)",
+      "estimatedDelivery": "TOMORROW BY 18:00 IST",
+      "dispatchLocation": "Hinjawadi Cleanroom Lab 01, Pune, MH",
+      "items": [
+        {
+          "id": 1,
+          "name": "APOCALYPSE EAR (ULTRA)",
+          "price": 11999,
+          "quantity": 1,
+          "variant": "Transparent Glyph",
+          "serialNumber": "SN-EAR-2026-0941A"
+        },
+        {
+          "id": 2,
+          "name": "MECH 65 (HE) KEYBOARD",
+          "price": 15999,
+          "quantity": 1,
+          "variant": "Hall Effect Magnetic",
+          "serialNumber": "SN-M65-2026-8812K"
+        }
+      ],
+      "subtotal": 27998,
+      "shippingFee": 0,
+      "discount": 1000,
+      "total": 26998,
+      "shippingAddress": {
+        "name": "Aarav Deshmukh",
+        "phone": "+91 98234 11099",
+        "street": "Plot 42, Hinjawadi Phase 2, IT Park Road",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411057"
+      },
+      "paymentMethod": "UPI / Razorpay (Instant)",
+      "paymentStatus": "PAID",
+      "timeline": [
+        {
+          "step": "TELEMETRY DISPATCH ORDER RECEIVED",
+          "date": "MAR 28, 10:30 AM",
+          "completed": true,
+          "description": "Order payload validated and sent to Hinjawadi Cleanroom Lab."
+        },
+        {
+          "step": "CLEANROOM SMT ASSEMBLY & QA",
+          "date": "MAR 28, 02:15 PM",
+          "completed": true,
+          "description": "Acoustic frequency response and magnetic switch debouncing verified."
+        },
+        {
+          "step": "TACTICAL PACKAGING & BLUE DART AIRWAY",
+          "date": "MAR 29, 09:00 AM",
+          "completed": true,
+          "description": "Sealed in ESD anti-static military pouch. Dispatched via Air Freight."
+        },
+        {
+          "step": "FINAL DELIVERY TO RECIPIENT",
+          "date": "EST. MAR 31, 06:00 PM",
+          "completed": false,
+          "description": "Out for courier dispatch to Hinjawadi address."
+        }
+      ]
+    },
+    {
+      "id": "APX-64012-IN",
+      "userId": "usr_demo_01",
+      "createdAt": "2026-02-14T14:20:00Z",
+      "status": "DELIVERED",
+      "trackingNumber": "DELHIVERY-7740192831",
+      "carrier": "Delhivery Tactical Surface",
+      "estimatedDelivery": "DELIVERED ON FEB 17, 2026",
+      "dispatchLocation": "Koregaon Park Acoustic Bench, Pune, MH",
+      "items": [
+        {
+          "id": 3,
+          "name": "ZERO-G ULTRALIGHT MOUSE",
+          "price": 8999,
+          "quantity": 1,
+          "variant": "Matte Black Armor (49g)",
+          "serialNumber": "SN-ZG-2026-3391"
+        }
+      ],
+      "subtotal": 8999,
+      "shippingFee": 0,
+      "discount": 0,
+      "total": 8999,
+      "shippingAddress": {
+        "name": "Aarav Deshmukh",
+        "phone": "+91 98234 11099",
+        "street": "Plot 42, Hinjawadi Phase 2, IT Park Road",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "postalCode": "411057"
+      },
+      "paymentMethod": "Credit Card (Encrypted)",
+      "paymentStatus": "PAID",
+      "timeline": [
+        {
+          "step": "ORDER PLACED",
+          "date": "FEB 14, 02:20 PM",
+          "completed": true,
+          "description": "Order confirmed."
+        },
+        {
+          "step": "SENSOR CALIBRATION",
+          "date": "FEB 15, 11:00 AM",
+          "completed": true,
+          "description": "PAW3395 30K optical sensor calibrated to 0.001mm tracking precision."
+        },
+        {
+          "step": "DISPATCHED",
+          "date": "FEB 15, 05:40 PM",
+          "completed": true,
+          "description": "Dispatched from Pune Hub."
+        },
+        {
+          "step": "DELIVERED",
+          "date": "FEB 17, 01:15 PM",
+          "completed": true,
+          "description": "Delivered & signed by Aarav Deshmukh."
+        }
+      ]
+    }
+  ]
+}

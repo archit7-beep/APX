@@ -1,0 +1,504 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useCartStore } from "@/store/cartStore";
+import { useAuthStore } from "@/store/authStore";
+import { loadRazorpayScript } from "@/lib/loadRazorpay";
+import { X, Trash2, ShoppingBag, ArrowRight, Plus, Minus, Tag, Check, AlertCircle, ShieldCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
+
+// Extend Window interface for Razorpay
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
+export default function CartDrawer() {
+  const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart, total, itemCount } = useCartStore();
+  const { user } = useAuthStore();
+  const count = itemCount();
+  const cartTotal = total();
+  const router = useRouter();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  // Promo Code State
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
+  const [promoMessage, setPromoMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const isSixSeven = appliedPromo === "SIXSEVEN";
+  const finalTotal = isSixSeven ? (items.length > 0 ? 3 : 0) : cartTotal;
+  const promoDiscount = isSixSeven && items.length > 0 ? Math.max(0, cartTotal - 3) : 0;
+
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  // 20-second failure wait timer
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else {
+      setCountdown(null);
+      setIsCheckingOut(false);
+      setCheckoutError("Payment was unsuccessful, please try again.");
+    }
+  }, [countdown]);
+
+  const triggerPaymentFailure = () => {
+    setIsCheckingOut(false);
+    setCheckoutError(null);
+    setCountdown(20);
+  };
+
+  const handleApplyPromo = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = promoInput.trim().toUpperCase();
+    if (!clean) return;
+
+    if (clean === "SIXSEVEN") {
+      setAppliedPromo("SIXSEVEN");
+      setPromoMessage({
+        type: "success",
+        text: "KEY ACTIVATED: CART VALUE OVERRIDDEN TO ₹3",
+      });
+      setPromoInput("");
+    } else {
+      setPromoMessage({
+        type: "error",
+        text: "INVALID TELEMETRY PROMO KEY",
+      });
+    }
+  };
+
+  const handleRemovePromo = () => {
+    setAppliedPromo(null);
+    setPromoMessage(null);
+  };
+
+  const handleCheckout = async () => {
+    if (items.length === 0 || countdown !== null) return;
+    setIsCheckingOut(true);
+    setCheckoutError(null);
+
+    try {
+      // 1. Initialize Razorpay Order from backend
+      const orderRes = await fetch("/api/payment/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((it) => ({
+            id: it.id,
+            name: it.name,
+            price: it.price,
+            quantity: it.quantity,
+            variant: it.variant,
+            image: it.image,
+          })),
+          promoCode: appliedPromo,
+        }),
+      });
+
+      if (!orderRes.ok) {
+        throw new Error("Gateway order initialization failure.");
+      }
+
+      const orderData = await orderRes.json();
+
+      // 2. Load the official Razorpay Checkout JavaScript SDK
+      const isLoaded = await loadRazorpayScript();
+
+      if (!isLoaded || typeof window.Razorpay === "undefined") {
+        // Direct fallback: verify order directly if client-side script is blocked
+        const verifyRes = await fetch("/api/payment/razorpay/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            razorpay_order_id: orderData.orderId,
+            razorpay_payment_id: `pay_test_${Date.now()}`,
+            razorpay_signature: "simulated_signature",
+            items,
+            promoCode: appliedPromo,
+          }),
+        });
+
+        if (verifyRes.ok) {
+          clearCart();
+          setAppliedPromo(null);
+          closeCart();
+          router.push("/account");
+          return;
+        } else {
+          triggerPaymentFailure();
+          return;
+        }
+      }
+
+      // 3. Configure and Launch Razorpay Checkout Modal (Direct Client Standard Mode)
+      const options: any = {
+        key: orderData.key || "rzp_test_TmIwykmzURqxr8",
+        amount: orderData.amount, // amount in paise (e.g. 300 for ₹3)
+        currency: "INR",
+        name: "APOCALYPSE TECH LABS",
+        description: isSixSeven
+          ? "Tactical Override Order (SIXSEVEN) — ₹3"
+          : "Military-Grade Hardware Acquisition",
+        handler: async function (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id?: string;
+          razorpay_signature?: string;
+        }) {
+          try {
+            // 4. Send payment proof to backend for verification & order recording
+            const verifyRes = await fetch("/api/payment/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id || `order_rcpt_${Date.now()}`,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature || "test_verified",
+                items,
+                promoCode: appliedPromo,
+              }),
+            });
+
+            if (verifyRes.ok) {
+              clearCart();
+              setAppliedPromo(null);
+              setPromoMessage(null);
+              closeCart();
+              router.push("/account");
+            } else {
+              triggerPaymentFailure();
+            }
+          } catch (err) {
+            console.error("Verification error:", err);
+            triggerPaymentFailure();
+          } finally {
+            setIsCheckingOut(false);
+          }
+        },
+        prefill: {
+          name: user?.name || "Aarav Deshmukh",
+          email: user?.email || "aarav@apocalypse.in",
+          contact: user?.phone || "+91 98234 11099",
+          method: "upi",
+        },
+        notes: {
+          merchant_order_id: orderData.orderId,
+          dispatch_location: "Hinjawadi Cleanroom, Pune, India",
+          brand: "Apocalypse Tech",
+        },
+        theme: {
+          color: "#E06D2D",
+          backdrop_color: "rgba(0, 0, 0, 0.85)",
+        },
+        modal: {
+          ondismiss: function () {
+            setIsCheckingOut(false);
+          },
+        },
+      };
+
+      const razorpayInstance = new window.Razorpay(options);
+      razorpayInstance.on("payment.failed", function (response: any) {
+        console.error("Payment failed on gateway:", response.error);
+        triggerPaymentFailure();
+      });
+
+      razorpayInstance.open();
+    } catch (err: any) {
+      console.error("Checkout launch error:", err);
+      triggerPaymentFailure();
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            className="fixed inset-0 bg-black/50 z-[60]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeCart}
+          />
+
+          {/* Drawer */}
+          <motion.div
+            className="fixed top-0 right-0 h-full w-full max-w-[420px] bg-[#F4F1ED] z-[70] flex flex-col border-l-2 border-black"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-5 border-b-2 border-black">
+              <div className="flex items-center gap-2">
+                <ShoppingBag size={20} strokeWidth={2.5} />
+                <h2 className="font-bebas text-2xl tracking-wider">YOUR CART ({count})</h2>
+              </div>
+              <button
+                onClick={closeCart}
+                className="w-8 h-8 flex items-center justify-center border-2 border-black rounded-lg neo-shadow-sm btn-neo-hover bg-white cursor-pointer"
+              >
+                <X size={16} strokeWidth={2.5} />
+              </button>
+            </div>
+
+            {/* Items */}
+            <div className="flex-1 overflow-y-auto px-6 py-4">
+              {items.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
+                  <ShoppingBag size={64} className="text-gray-300" />
+                  <p className="font-bebas text-3xl tracking-wider text-gray-400">YOUR CART IS EMPTY</p>
+                  <p className="font-mono text-sm text-gray-500">Add some apocalyptic tech to get started.</p>
+                  <button
+                    onClick={closeCart}
+                    className="bg-[#E06D2D] text-white font-mono font-bold uppercase tracking-widest px-6 py-3 border-2 border-black rounded-lg neo-shadow btn-neo-hover text-sm cursor-pointer"
+                  >
+                    Shop Now
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {items.map((item) => (
+                    <motion.div
+                      key={item.id}
+                      layout
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: 50 }}
+                      className="flex gap-4 bg-white border-2 border-black rounded-xl p-3 neo-shadow-sm"
+                    >
+                      {/* Image / Mini Tech Icon */}
+                      <div className="w-16 h-16 relative rounded-xl overflow-hidden border-2 border-black flex-shrink-0 bg-[#141518] flex items-center justify-center p-1 shadow-sm">
+                        <div className="text-center">
+                          <span className="font-mono text-[9px] font-bold text-[#E06D2D] block leading-none">APX</span>
+                          <span className="font-bebas text-xs text-white tracking-widest block leading-tight mt-0.5">GEAR</span>
+                        </div>
+                      </div>
+
+                      {/* Details */}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono text-xs uppercase tracking-wider text-gray-500">{item.variant}</p>
+                        <h4 className="font-bold text-sm leading-tight mt-0.5 truncate">{item.name}</h4>
+                        <p className="font-mono text-[#E06D2D] font-bold text-sm mt-1">
+                          ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                        </p>
+
+                        {/* Qty Controls */}
+                        <div className="flex items-center gap-2 mt-2">
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="w-6 h-6 flex items-center justify-center border border-black rounded bg-[#F4F1ED] hover:bg-[#E06D2D] hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Minus size={10} strokeWidth={3} />
+                          </button>
+                          <span className="font-mono text-sm font-bold w-6 text-center">{item.quantity}</span>
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="w-6 h-6 flex items-center justify-center border border-black rounded bg-[#F4F1ED] hover:bg-[#E06D2D] hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Plus size={10} strokeWidth={3} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Remove */}
+                      <button
+                        onClick={() => removeItem(item.id)}
+                        className="flex-shrink-0 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            {items.length > 0 && (
+              <div className="border-t-2 border-black px-6 py-5 space-y-4">
+                {/* ─── PROMO CODE SECTION ─── */}
+                <div className="bg-white border-2 border-black rounded-xl p-3 neo-shadow-sm space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 text-black">
+                      <Tag size={13} className="text-[#E06D2D]" />
+                      PROMO CODE
+                    </span>
+                    {appliedPromo && (
+                      <button
+                        onClick={handleRemovePromo}
+                        className="font-mono text-[10px] text-red-600 font-bold uppercase hover:underline cursor-pointer"
+                      >
+                        REMOVE [✕]
+                      </button>
+                    )}
+                  </div>
+
+                  {!appliedPromo ? (
+                    <form onSubmit={handleApplyPromo} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => {
+                          setPromoInput(e.target.value.toUpperCase());
+                          setPromoMessage(null);
+                        }}
+                        placeholder="ENTER CODE (e.g. SIXSEVEN)"
+                        className="flex-1 bg-[#F4F1ED] border-2 border-black rounded-lg px-3 py-1.5 font-mono text-xs uppercase placeholder-black/40 text-black focus:outline-none focus:border-[#E06D2D]"
+                      />
+                      <button
+                        type="submit"
+                        className="bg-[#111111] hover:bg-black text-white font-mono text-xs font-bold uppercase px-3.5 py-1.5 rounded-lg border-2 border-black neo-shadow-sm cursor-pointer transition-colors"
+                      >
+                        APPLY
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between bg-emerald-50 border border-emerald-500 rounded-lg px-3 py-1.5">
+                      <span className="font-mono text-xs text-emerald-800 font-bold flex items-center gap-1.5">
+                        <Check size={14} className="text-emerald-600" />
+                        {appliedPromo} (OVERRIDE ₹3)
+                      </span>
+                      <span className="font-mono text-xs font-bold text-emerald-700">
+                        -₹{promoDiscount.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  )}
+
+                  {promoMessage && (
+                    <p
+                      className={`font-mono text-[10px] font-bold flex items-center gap-1 ${
+                        promoMessage.type === "success" ? "text-emerald-700" : "text-red-600"
+                      }`}
+                    >
+                      {promoMessage.type === "success" ? <Check size={12} /> : <AlertCircle size={12} />}
+                      {promoMessage.text}
+                    </p>
+                  )}
+                </div>
+
+                {/* Free shipping progress (only if not SIXSEVEN) */}
+                {!isSixSeven && (
+                  <>
+                    {cartTotal < 1999 ? (
+                      <div>
+                        <p className="font-mono text-xs text-gray-600 mb-1">
+                          Add <span className="font-bold text-[#E06D2D]">₹{(1999 - cartTotal).toLocaleString("en-IN")}</span> more for FREE shipping across India
+                        </p>
+                        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden border border-black">
+                          <div
+                            className="h-full bg-[#E06D2D] transition-all duration-500"
+                            style={{ width: `${Math.min((cartTotal / 1999) * 100, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="font-mono text-xs text-green-600 font-bold">🎉 You qualify for FREE shipping across India!</p>
+                    )}
+                  </>
+                )}
+
+                {/* Subtotal & Discount Line Items */}
+                <div className="space-y-1 pt-1 border-t border-black/10">
+                  <div className="flex items-center justify-between font-mono text-xs text-black/70">
+                    <span>Arsenal Subtotal</span>
+                    <span className={isSixSeven ? "line-through text-black/40" : ""}>
+                      ₹{cartTotal.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+
+                  {isSixSeven && (
+                    <div className="flex items-center justify-between font-mono text-xs text-[#E06D2D] font-bold">
+                      <span>Promo (SIXSEVEN Override)</span>
+                      <span>-₹{promoDiscount.toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-mono text-sm uppercase tracking-wide font-bold">Final Total</span>
+                    <span className="font-bebas text-3xl text-[#E06D2D] leading-none">
+                      ₹{finalTotal.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 20-Second Failure Countdown Banner */}
+                {countdown !== null && (
+                  <div className="p-3 bg-amber-50 border-2 border-amber-400 rounded-xl text-amber-900 font-mono text-[11px] font-bold flex items-center justify-between shadow-sm animate-pulse">
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-amber-800 border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>CHECKING GATEWAY STATUS...</span>
+                    </div>
+                    <span className="bg-amber-200 px-2 py-0.5 rounded text-amber-900 font-mono text-xs font-black">
+                      {countdown}s
+                    </span>
+                  </div>
+                )}
+
+                {/* Checkout Error Notice */}
+                {checkoutError && countdown === null && (
+                  <div className="p-3.5 bg-red-50 border-2 border-red-500 rounded-xl text-red-700 font-mono text-xs font-bold flex items-center gap-2.5 shadow-sm">
+                    <AlertCircle size={16} className="shrink-0 text-red-600" />
+                    <span>{checkoutError}</span>
+                  </div>
+                )}
+
+                {/* Checkout Button */}
+                <button
+                  onClick={handleCheckout}
+                  disabled={isCheckingOut || countdown !== null}
+                  className="w-full bg-[#E06D2D] text-white font-bebas text-xl tracking-wider py-4 border-2 border-black rounded-xl neo-shadow btn-neo-hover flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isCheckingOut ? (
+                    <div className="w-6 h-6 border-2 border-white border-t-black rounded-full animate-spin" />
+                  ) : countdown !== null ? (
+                    <span>WAITING RETRY ({countdown}s)</span>
+                  ) : (
+                    <>
+                      <span>PAY VIA RAZORPAY (₹{finalTotal.toLocaleString("en-IN")})</span>
+                      <ArrowRight size={20} />
+                    </>
+                  )}
+                </button>
+
+                {/* Test Mode Domestic Instrument Tip */}
+                <div className="p-2.5 bg-black/5 rounded-xl border border-black/10 font-mono text-[10px] text-black/70 space-y-1">
+                  <div className="flex items-center justify-between font-bold text-black">
+                    <span>⚡ RAZORPAY TEST MODE GUIDE:</span>
+                    <span className="text-[#E06D2D]">INDIA DOMESTIC</span>
+                  </div>
+                  <p>• <strong>UPI (Instant)</strong>: Select UPI → enter <code className="bg-white px-1 py-0.5 rounded border border-black/20 text-[#E06D2D]">success@razorpay</code></p>
+                  <p>• <strong>Domestic Card</strong>: <code className="bg-white px-1 py-0.5 rounded border border-black/20 text-black">4012 0000 3333 0026</code> (CVV: 123)</p>
+                </div>
+
+                {/* Razorpay Encrypted Badge */}
+                <div className="flex items-center justify-center gap-2 text-black/50 font-mono text-[10px] uppercase tracking-wider">
+                  <ShieldCheck size={14} className="text-emerald-600" />
+                  <span>256-BIT ENCRYPTED RAZORPAY GATEWAY</span>
+                </div>
+
+                <button
+                  onClick={closeCart}
+                  className="w-full text-center font-mono text-xs uppercase tracking-widest text-gray-500 hover:text-black transition-colors py-2 cursor-pointer"
+                >
+                  Continue Shopping
+                </button>
+              </div>
+            )}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
