@@ -157,11 +157,27 @@ export default function CartDrawer() {
     }
   };
 
-  const handleFillDemoOperative = () => {
+  const handleFillDemoOperative = async () => {
     setAuthMode("login");
-    setAuthEmail("aarav@apocalypse.in");
-    setAuthPassword("operative2026");
+    const demoEmail = "aarav@apocalypse.in";
+    const demoPass = "apocalypse123";
+    setAuthEmail(demoEmail);
+    setAuthPassword(demoPass);
     setAuthError(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await login(demoEmail, demoPass);
+      if (!res.success) {
+        setAuthError(res.error || "Demo login failed.");
+      } else {
+        setAuthSuccessMsg("DEMO OPERATIVE IDENTIFIED. CHECKOUT UNLOCKED!");
+        setShowAuthGate(false);
+      }
+    } catch {
+      setAuthError("Failed to authenticate demo operative.");
+    } finally {
+      setAuthSubmitting(false);
+    }
   };
 
   const handleCheckout = async () => {
