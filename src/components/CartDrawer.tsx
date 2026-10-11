@@ -62,7 +62,13 @@ export default function CartDrawer() {
   const finalTotal = isSixSeven ? (items.length > 0 ? 3 : 0) : cartTotal;
   const promoDiscount = isSixSeven && items.length > 0 ? Math.max(0, cartTotal - 3) : 0;
 
-  const [countdown, setCountdown] = useState<number | null>(null);
+  // Immediate Payment Status Notification State (Cancelled, Declined, Failed)
+  const [paymentNotice, setPaymentNotice] = useState<{
+    type: "cancelled" | "failed" | "error";
+    title: string;
+    message: string;
+    timestamp?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -70,25 +76,14 @@ export default function CartDrawer() {
     }
   }, [isOpen, checkAuth]);
 
-  // 20-second failure wait timer
-  useEffect(() => {
-    if (countdown === null) return;
-    if (countdown > 0) {
-      const timer = setTimeout(() => {
-        setCountdown((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
-      }, 1000);
-      return () => clearTimeout(timer);
-    } else {
-      setCountdown(null);
-      setIsCheckingOut(false);
-      setCheckoutError("Payment was unsuccessful, please try again.");
-    }
-  }, [countdown]);
-
-  const triggerPaymentFailure = () => {
+  const triggerPaymentFailure = (errorDesc?: string) => {
     setIsCheckingOut(false);
-    setCheckoutError(null);
-    setCountdown(20);
+    setPaymentNotice({
+      type: "failed",
+      title: "PAYMENT NOT COMPLETED",
+      message: errorDesc || "The payment transaction could not be completed. Please try again or switch payment method.",
+      timestamp: new Date().toLocaleTimeString(),
+    });
   };
 
   const handleApplyPromo = (e: React.FormEvent) => {
@@ -170,7 +165,7 @@ export default function CartDrawer() {
   };
 
   const handleCheckout = async () => {
-    if (items.length === 0 || countdown !== null) return;
+    if (items.length === 0) return;
 
     // Block unauthenticated guest users from launching Razorpay
     if (!user) {
@@ -224,13 +219,15 @@ export default function CartDrawer() {
         });
 
         if (verifyRes.ok) {
+          const verifyData = await verifyRes.json();
           clearCart();
           setAppliedPromo(null);
+          setPaymentNotice(null);
           closeCart();
-          router.push("/account");
+          router.push(`/order-confirmed?orderId=${verifyData.orderId || ""}&paymentId=pay_test_${Date.now()}`);
           return;
         } else {
-          triggerPaymentFailure();
+          triggerPaymentFailure("Direct payment authorization could not be verified.");
           return;
         }
       }
@@ -264,17 +261,20 @@ export default function CartDrawer() {
             });
 
             if (verifyRes.ok) {
+              const verifyData = await verifyRes.json();
               clearCart();
               setAppliedPromo(null);
               setPromoMessage(null);
+              setPaymentNotice(null);
               closeCart();
-              router.push("/account");
+              router.push(`/order-confirmed?orderId=${verifyData.orderId || ""}&paymentId=${response.razorpay_payment_id}`);
             } else {
-              triggerPaymentFailure();
+              const errData = await verifyRes.json().catch(() => ({}));
+              triggerPaymentFailure(errData.error || "Payment signature authentication check failed.");
             }
           } catch (err) {
             console.error("Verification error:", err);
-            triggerPaymentFailure();
+            triggerPaymentFailure("Network timeout verifying payment confirmation.");
           } finally {
             setIsCheckingOut(false);
           }
@@ -296,6 +296,12 @@ export default function CartDrawer() {
         modal: {
           ondismiss: function () {
             setIsCheckingOut(false);
+            setPaymentNotice({
+              type: "cancelled",
+              title: "PAYMENT TRANSACTION CANCELLED",
+              message: "You closed the Razorpay gateway window. No funds were debited. All hardware items in your cart remain reserved.",
+              timestamp: new Date().toLocaleTimeString(),
+            });
           },
         },
       };
@@ -303,13 +309,23 @@ export default function CartDrawer() {
       const razorpayInstance = new window.Razorpay(options);
       razorpayInstance.on("payment.failed", function (response: any) {
         console.error("Payment failed on gateway:", response.error);
-        triggerPaymentFailure();
+        setIsCheckingOut(false);
+        const reason =
+          response.error?.description ||
+          response.error?.reason ||
+          "Payment was declined by issuing bank or cancelled.";
+        setPaymentNotice({
+          type: "failed",
+          title: "GATEWAY TRANSACTION DECLINED",
+          message: `${reason} (Error Code: ${response.error?.code || "PAYMENT_FAILED"})`,
+          timestamp: new Date().toLocaleTimeString(),
+        });
       });
 
       razorpayInstance.open();
     } catch (err: any) {
       console.error("Checkout launch error:", err);
-      triggerPaymentFailure();
+      triggerPaymentFailure(err?.message || "Checkout gateway failed to launch.");
     }
   };
 
@@ -698,21 +714,47 @@ export default function CartDrawer() {
                   </div>
                 )}
 
-                {/* 20-Second Failure Countdown Banner */}
-                {countdown !== null && (
-                  <div className="p-3 bg-amber-50 border-2 border-amber-400 rounded-xl text-amber-900 font-mono text-[11px] font-bold flex items-center justify-between shadow-sm animate-pulse">
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-amber-800 border-t-transparent rounded-full animate-spin shrink-0" />
-                      <span>CHECKING GATEWAY STATUS...</span>
+                {/* ─── IMMEDIATE PAYMENT STATUS NOTICE (CANCELLED / FAILED / DECLINED) ─── */}
+                {paymentNotice && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`p-3.5 rounded-2xl border-2 text-xs font-mono space-y-1 relative shadow-sm ${
+                      paymentNotice.type === "cancelled"
+                        ? "bg-amber-50 border-amber-400 text-amber-950"
+                        : "bg-red-50 border-red-500 text-red-950"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-bold">
+                      <div className="flex items-center gap-1.5">
+                        <AlertCircle
+                          size={16}
+                          className={paymentNotice.type === "cancelled" ? "text-[#E06D2D] shrink-0" : "text-red-600 shrink-0"}
+                        />
+                        <span className="uppercase tracking-wider">{paymentNotice.title}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentNotice(null)}
+                        className="w-5 h-5 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-black/70 hover:text-black cursor-pointer"
+                        title="Dismiss notice"
+                      >
+                        <X size={12} />
+                      </button>
                     </div>
-                    <span className="bg-amber-200 px-2 py-0.5 rounded text-amber-900 font-mono text-xs font-black">
-                      {countdown}s
-                    </span>
-                  </div>
+                    <p className="text-[11px] leading-snug font-dm-mono text-black/80">
+                      {paymentNotice.message}
+                    </p>
+                    {paymentNotice.timestamp && (
+                      <p className="text-[9.5px] text-black/50 font-mono">
+                        Gateway status updated at {paymentNotice.timestamp}
+                      </p>
+                    )}
+                  </motion.div>
                 )}
 
                 {/* Checkout Error Notice */}
-                {checkoutError && countdown === null && (
+                {checkoutError && !paymentNotice && (
                   <div className="p-3.5 bg-red-50 border-2 border-red-500 rounded-xl text-red-700 font-mono text-xs font-bold flex items-center gap-2.5 shadow-sm">
                     <AlertCircle size={16} className="shrink-0 text-red-600" />
                     <span>{checkoutError}</span>
@@ -723,13 +765,11 @@ export default function CartDrawer() {
                 {user ? (
                   <button
                     onClick={handleCheckout}
-                    disabled={isCheckingOut || countdown !== null}
+                    disabled={isCheckingOut}
                     className="w-full bg-[#E06D2D] text-white font-bebas text-xl tracking-wider py-4 border-2 border-black rounded-xl neo-shadow btn-neo-hover flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isCheckingOut ? (
                       <div className="w-6 h-6 border-2 border-white border-t-black rounded-full animate-spin" />
-                    ) : countdown !== null ? (
-                      <span>WAITING RETRY ({countdown}s)</span>
                     ) : (
                       <>
                         <span>PAY VIA RAZORPAY (₹{finalTotal.toLocaleString("en-IN")})</span>

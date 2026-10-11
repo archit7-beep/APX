@@ -161,6 +161,7 @@ export async function POST(req: NextRequest) {
       message: "Payment successfully verified and hardware order recorded.",
       orderId: newOrder.id,
       paymentId: razorpay_payment_id,
+      order: newOrder,
     });
   } catch (error) {
     console.error("Payment verification error:", error);

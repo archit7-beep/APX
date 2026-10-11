@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import {
   Package,
@@ -69,8 +70,10 @@ interface Order {
   timeline: OrderTimelineStep[];
 }
 
-export default function AccountPage() {
+function AccountPageContent() {
   const { user, isLoading, error, clearError, checkAuth, login, register, logout, updateProfile } = useAuthStore();
+  const searchParams = useSearchParams();
+  const confirmedOrderId = searchParams.get("confirmed");
   
   // Auth Form State
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -116,7 +119,15 @@ export default function AccountPage() {
       const res = await fetch("/api/orders", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        setOrders(data.orders || []);
+        const loadedOrders: Order[] = data.orders || [];
+        setOrders(loadedOrders);
+        if (confirmedOrderId) {
+          const matched = loadedOrders.find((o) => o.id === confirmedOrderId);
+          if (matched) {
+            setSelectedOrder(matched);
+            setActiveTab("orders");
+          }
+        }
       }
     } catch (err) {
       console.error("Failed to fetch orders:", err);
@@ -531,6 +542,30 @@ export default function AccountPage() {
         ) : (
           /* ─── AUTHENTICATED: OPERATIVE COMMAND CENTER ─── */
           <div>
+            {/* Live Order Confirmation Banner if confirmed query param present */}
+            {confirmedOrderId && (
+              <div className="mb-8 p-6 sm:p-8 bg-[#111111] text-white rounded-3xl border-2 border-black neo-shadow flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="flex items-center gap-4 relative z-10">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 border-2 border-black neo-shadow-sm">
+                    <CheckCircle2 size={30} strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <div className="inline-flex items-center gap-2 font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-widest">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                      RAZORPAY PAYMENT VERIFIED • ESCROW CLEARED
+                    </div>
+                    <h2 className="font-bebas text-3xl sm:text-4xl text-white leading-none mt-1">
+                      ORDER #{confirmedOrderId} CONFIRMED &amp; IN QUEUE
+                    </h2>
+                    <p className="font-dm-mono text-xs text-white/70 mt-1">
+                      Payload assigned to Pune SMT assembly line. Your order spec sheet and BlueDart waybill are displayed below.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Navigation Tabs */}
             <div className="flex flex-wrap gap-3 mb-8 border-b-2 border-black/15 pb-4">
               <button
@@ -916,5 +951,19 @@ export default function AccountPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F4F1ED] flex items-center justify-center font-mono text-sm">
+          Loading operative portal...
+        </div>
+      }
+    >
+      <AccountPageContent />
+    </Suspense>
   );
 }
