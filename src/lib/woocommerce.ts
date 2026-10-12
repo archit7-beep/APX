@@ -65,6 +65,69 @@ function getAuthHeader(config: WooCommerceConfig): string {
   return `Basic ${credentials}`;
 }
 
+/**
+ * Builds candidate URLs for a given WooCommerce path to survive:
+ * 1. Standard Pretty Permalinks (/wp-json/wc/v3/...)
+ * 2. Header-stripping hosts (Query Param Auth)
+ * 3. Default WordPress Plain Permalinks (/?rest_route=/wc/v3/...)
+ */
+function getCandidateUrls(subPath: string, config: WooCommerceConfig): Array<{ url: string; useAuthHeader: boolean }> {
+  const cleanPath = subPath.replace(/^\/+/, "");
+  const sep = cleanPath.includes("?") ? "&" : "?";
+  const authQuery = `${sep}consumer_key=${encodeURIComponent(config.consumerKey)}&consumer_secret=${encodeURIComponent(config.consumerSecret)}`;
+
+  return [
+    // 1. Standard REST URL with Basic Auth Header
+    { url: `${config.url}/wp-json/wc/v3/${cleanPath}`, useAuthHeader: true },
+    // 2. Standard REST URL with Query Param Auth (for hosts that strip Authorization header)
+    { url: `${config.url}/wp-json/wc/v3/${cleanPath}${authQuery}`, useAuthHeader: false },
+    // 3. Fallback for WordPress sites with Plain Permalinks enabled (?rest_route=)
+    {
+      url: `${config.url}/?rest_route=/wc/v3/${cleanPath.split("?")[0]}&consumer_key=${encodeURIComponent(config.consumerKey)}&consumer_secret=${encodeURIComponent(config.consumerSecret)}`,
+      useAuthHeader: false,
+    },
+  ];
+}
+
+/**
+ * Robust fetch that iterates candidate URLs if REST API route is disabled / not found
+ */
+async function fetchWooCommerceApi(
+  subPath: string,
+  options: RequestInit,
+  config: WooCommerceConfig
+): Promise<Response> {
+  const candidates = getCandidateUrls(subPath, config);
+  let lastResponse: Response | null = null;
+
+  for (const candidate of candidates) {
+    try {
+      const headers = new Headers(options.headers || {});
+      if (candidate.useAuthHeader) {
+        headers.set("Authorization", getAuthHeader(config));
+      } else {
+        headers.delete("Authorization");
+      }
+
+      const res = await fetch(candidate.url, {
+        ...options,
+        headers,
+      });
+
+      // If successful, or if it returned a real business error from WooCommerce (like invalid product or validation), return it
+      if (res.ok || (res.status !== 404 && res.status !== 403 && res.status !== 500)) {
+        return res;
+      }
+
+      lastResponse = res;
+    } catch (err) {
+      // Continue to next candidate URL
+    }
+  }
+
+  return lastResponse || new Response(JSON.stringify({ error: "WooCommerce unreachable" }), { status: 502 });
+}
+
 export interface SyncResult {
   success: boolean;
   synced: boolean;
@@ -180,15 +243,15 @@ export async function createWooCommerceOrder(
       meta_data: metaData,
     };
 
-    const endpoint = `${config.url}/wp-json/wc/v3/orders`;
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: getAuthHeader(config),
+    const res = await fetchWooCommerceApi(
+      "orders",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
+      config
+    );
 
     if (!res.ok) {
       const errorText = await res.text();
@@ -196,7 +259,7 @@ export async function createWooCommerceOrder(
       return {
         success: false,
         synced: false,
-        message: `WooCommerce API responded with status ${res.status}`,
+        message: `WooCommerce API responded with status ${res.status}. Check WordPress Permalinks (set to Post Name) and REST API keys.`,
         error: errorText,
       };
     }
@@ -229,14 +292,11 @@ export async function getWooCommerceOrder(wcOrderId: number): Promise<any | null
   if (!config.isConfigured) return null;
 
   try {
-    const endpoint = `${config.url}/wp-json/wc/v3/orders/${wcOrderId}`;
-    const res = await fetch(endpoint, {
-      method: "GET",
-      headers: {
-        Authorization: getAuthHeader(config),
-      },
-      cache: "no-store",
-    });
+    const res = await fetchWooCommerceApi(
+      `orders/${wcOrderId}`,
+      { method: "GET", cache: "no-store" },
+      config
+    );
 
     if (!res.ok) return null;
     return await res.json();
@@ -258,18 +318,18 @@ export async function updateWooCommerceOrderStatus(
   if (!config.isConfigured) return false;
 
   try {
-    const endpoint = `${config.url}/wp-json/wc/v3/orders/${wcOrderId}`;
-    const res = await fetch(endpoint, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: getAuthHeader(config),
+    const res = await fetchWooCommerceApi(
+      `orders/${wcOrderId}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status,
+          ...(note ? { customer_note: note } : {}),
+        }),
       },
-      body: JSON.stringify({
-        status,
-        ...(note ? { customer_note: note } : {}),
-      }),
-    });
+      config
+    );
 
     return res.ok;
   } catch (err) {
@@ -308,6 +368,7 @@ export async function pingWooCommerce(): Promise<{
   message: string;
   storeUrl?: string;
   version?: string;
+  hint?: string;
 }> {
   const config = getWooCommerceConfig();
   if (!config.isConfigured) {
@@ -318,17 +379,14 @@ export async function pingWooCommerce(): Promise<{
   }
 
   try {
-    const endpoint = `${config.url}/wp-json/wc/v3/system_status`;
-    const res = await fetch(endpoint, {
-      method: "GET",
-      headers: {
-        Authorization: getAuthHeader(config),
-      },
-      cache: "no-store",
-    });
+    const res = await fetchWooCommerceApi(
+      "system_status",
+      { method: "GET", cache: "no-store" },
+      config
+    );
 
     if (res.ok) {
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       return {
         ok: true,
         message: "WooCommerce REST API connected successfully.",
@@ -338,13 +396,11 @@ export async function pingWooCommerce(): Promise<{
     }
 
     // Fallback: test orders list endpoint with limit=1
-    const ordersRes = await fetch(`${config.url}/wp-json/wc/v3/orders?per_page=1`, {
-      method: "GET",
-      headers: {
-        Authorization: getAuthHeader(config),
-      },
-      cache: "no-store",
-    });
+    const ordersRes = await fetchWooCommerceApi(
+      "orders?per_page=1",
+      { method: "GET", cache: "no-store" },
+      config
+    );
 
     if (ordersRes.ok) {
       return {
@@ -358,12 +414,19 @@ export async function pingWooCommerce(): Promise<{
       ok: false,
       message: `WooCommerce responded with HTTP status ${ordersRes.status}`,
       storeUrl: config.url,
+      hint:
+        ordersRes.status === 404
+          ? "Ensure WordPress Permalinks are set to 'Post name' in WP Admin -> Settings -> Permalinks, and verify WOOCOMMERCE_URL points to the WordPress root domain."
+          : ordersRes.status === 401 || ordersRes.status === 403
+          ? "Check that your Consumer Key and Consumer Secret have 'Read/Write' permissions in WooCommerce -> Settings -> Advanced -> REST API."
+          : undefined,
     };
   } catch (err: any) {
     return {
       ok: false,
       message: `Failed to connect to WooCommerce: ${err?.message || String(err)}`,
       storeUrl: config.url,
+      hint: "Check that your WordPress site is online and reachable from Vercel.",
     };
   }
 }
