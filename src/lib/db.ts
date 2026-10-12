@@ -65,6 +65,10 @@ export interface Order {
   paymentMethod: string;
   paymentStatus: "PAID" | "PENDING";
   timeline: OrderTimelineStep[];
+  customerEmail?: string;
+  wooCommerceOrderId?: number;
+  wooCommerceStatus?: string;
+  wooCommerceSyncedAt?: string;
 }
 
 interface DatabaseSchema {

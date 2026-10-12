@@ -68,6 +68,7 @@ interface Order {
   paymentMethod: string;
   paymentStatus: "PAID" | "PENDING";
   timeline: OrderTimelineStep[];
+  wooCommerceOrderId?: number;
 }
 
 function AccountPageContent() {
@@ -661,6 +662,11 @@ function AccountPageContent() {
                                 {order.id}
                               </span>
                               {getStatusBadge(order.status)}
+                              {order.wooCommerceOrderId && (
+                                <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
+                                  WC #{order.wooCommerceOrderId}
+                                </span>
+                              )}
                             </div>
                             <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-black/60">
                               <span>

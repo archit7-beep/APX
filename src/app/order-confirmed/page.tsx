@@ -37,6 +37,7 @@ interface OrderDetail {
   total: number;
   paymentMethod: string;
   paymentStatus: string;
+  wooCommerceOrderId?: number;
   items: Array<{
     id: number;
     name: string;
@@ -190,6 +191,23 @@ function OrderConfirmedContent() {
                 Hinjawadi Lab 01, Pune
               </span>
             </div>
+
+            {order?.wooCommerceOrderId && (
+              <div className="bg-white/5 border border-purple-500/30 rounded-2xl p-3.5 sm:col-span-2 md:col-span-3 flex items-center justify-between">
+                <div>
+                  <span className="font-mono text-[10px] text-purple-300 uppercase font-bold tracking-wider block">
+                    CENTRAL WOOCOMMERCE TRACKING TICKET
+                  </span>
+                  <span className="font-mono text-sm font-bold text-white flex items-center gap-1.5 mt-0.5">
+                    <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
+                    WooCommerce Order #{order.wooCommerceOrderId} (Synced &amp; Ready for Processing)
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30 px-2.5 py-1 rounded-full uppercase font-bold">
+                  WC SYNC ACTIVE
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { readDb, writeDb, Order, OrderItem } from "@/lib/db";
 import { verifyPaymentSignature } from "@/lib/razorpay";
+import { createWooCommerceOrder } from "@/lib/woocommerce";
 
 export async function POST(req: NextRequest) {
   try {
@@ -144,6 +145,28 @@ export async function POST(req: NextRequest) {
       ],
     };
 
+    // 5. Synchronize Order to WooCommerce REST API for centralized order management
+    try {
+      const wcResult = await createWooCommerceOrder(newOrder, {
+        customerEmail: user?.email || (typeof body.email === "string" ? body.email : undefined),
+        razorpayPaymentId: razorpay_payment_id,
+      });
+
+      if (wcResult.synced && wcResult.wooCommerceOrderId) {
+        newOrder.wooCommerceOrderId = wcResult.wooCommerceOrderId;
+        newOrder.wooCommerceStatus = wcResult.status || "processing";
+        newOrder.wooCommerceSyncedAt = new Date().toISOString();
+        console.log(`[WOOCOMMERCE] Order ${newOrder.id} successfully registered as WC #${wcResult.wooCommerceOrderId}`);
+      } else {
+        newOrder.wooCommerceStatus = wcResult.message?.includes("not configured")
+          ? "PENDING_CONFIG"
+          : "SYNC_FAILED";
+      }
+    } catch (wcErr) {
+      console.warn("[WOOCOMMERCE] Background order sync caught warning:", wcErr);
+      newOrder.wooCommerceStatus = "SYNC_FAILED";
+    }
+
     db.orders.unshift(newOrder);
 
     // Award bonus points to user
@@ -161,6 +184,8 @@ export async function POST(req: NextRequest) {
       message: "Payment successfully verified and hardware order recorded.",
       orderId: newOrder.id,
       paymentId: razorpay_payment_id,
+      wooCommerceOrderId: newOrder.wooCommerceOrderId,
+      wooCommerceStatus: newOrder.wooCommerceStatus,
       order: newOrder,
     });
   } catch (error) {
