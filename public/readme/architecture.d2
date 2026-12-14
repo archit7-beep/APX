@@ -1,0 +1,252 @@
+direction: down
+
+style: {
+  fill: "#FAF8F5"
+}
+
+vars: {
+  d2-config: {
+    pad: 28
+  }
+}
+
+client: Frontend Experience {
+  style: {
+    fill: "#F4F1ED"
+    stroke: "#111111"
+    stroke-width: 2
+    border-radius: 12
+    font-color: "#111111"
+    font-size: 16
+    bold: true
+  }
+
+  ui: "Next.js 16 App Router\nReact 19 · Tailwind v4 · Framer Motion · Lenis" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#111111"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#111111"
+      font-size: 14
+    }
+  }
+
+  store: "Zustand State\nPersistent Cart & Auth Session" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#111111"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#111111"
+      font-size: 14
+    }
+  }
+
+  ui <-> store: "Live Sync" {
+    style: {
+      stroke: "#111111"
+      stroke-width: 2
+      font-color: "#111111"
+      font-size: 13
+    }
+  }
+}
+
+pipeline: Auth & Razorpay Checkout Pipeline {
+  style: {
+    fill: "#F4F1ED"
+    stroke: "#111111"
+    stroke-width: 2
+    border-radius: 12
+    font-color: "#111111"
+    font-size: 16
+    bold: true
+  }
+
+  jwt: "HTTP-Only JWT Gate\nbcryptjs + jsonwebtoken" {
+    style: {
+      fill: "#111111"
+      stroke: "#E06D2D"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#F4F1ED"
+      font-size: 14
+    }
+  }
+
+  create: "Create Order API\nPOST /api/payment/razorpay/create-order" {
+    style: {
+      fill: "#111111"
+      stroke: "#111111"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#F4F1ED"
+      font-size: 14
+    }
+  }
+
+  rzp: "Razorpay Checkout Modal\nUPI / Cards (INR)" {
+    style: {
+      fill: "#E06D2D"
+      stroke: "#111111"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#111111"
+      font-size: 14
+      bold: true
+    }
+  }
+
+  verify: "Verify & Record\nPOST /api/payment/razorpay/verify" {
+    style: {
+      fill: "#111111"
+      stroke: "#10B981"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#ECFDF5"
+      font-size: 14
+    }
+  }
+
+  notice: "Immediate Cart Notice\nCancelled / Declined State" {
+    style: {
+      fill: "#FEF2F2"
+      stroke: "#DC2626"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#991B1B"
+      font-size: 14
+    }
+  }
+
+  jwt -> create -> rzp: {
+    style: {
+      stroke: "#111111"
+      stroke-width: 2
+    }
+  }
+
+  rzp -> verify: "Payment Cleared" {
+    style: {
+      stroke: "#059669"
+      stroke-width: 2
+      font-color: "#065F46"
+      font-size: 13
+      bold: true
+    }
+  }
+
+  rzp -> notice: "Cancelled / Failed" {
+    style: {
+      stroke: "#DC2626"
+      stroke-width: 2
+      stroke-dash: 4
+      font-color: "#991B1B"
+      font-size: 13
+    }
+  }
+}
+
+storage: Storage & Order Lifecycle Sync {
+  label.near: bottom-center
+  style: {
+    fill: "#F4F1ED"
+    stroke: "#111111"
+    stroke-width: 2
+    border-radius: 12
+    font-color: "#111111"
+    font-size: 16
+    bold: true
+  }
+
+  receipt: "/order-confirmed\nPrintable Receipt & Serials" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#059669"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#111111"
+      font-size: 14
+    }
+  }
+
+  db: "JSON Store\ndata/db.json" {
+    shape: cylinder
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#111111"
+      stroke-width: 2
+      font-color: "#111111"
+      font-size: 14
+    }
+  }
+
+  wc: "WooCommerce REST v3\nCentral Orders & Webhooks" {
+    style: {
+      fill: "#FFFFFF"
+      stroke: "#7C3AED"
+      stroke-width: 2
+      border-radius: 8
+      font-color: "#111111"
+      font-size: 14
+    }
+  }
+}
+
+client.store -> pipeline.jwt: "Checkout Trigger" {
+  style: {
+    stroke: "#E06D2D"
+    stroke-width: 2
+    font-color: "#9A3412"
+    font-size: 13
+    bold: true
+  }
+}
+
+pipeline.notice -> client.store: "Keep Cart Intact" {
+  style: {
+    stroke: "#DC2626"
+    stroke-width: 2
+    stroke-dash: 4
+    font-color: "#991B1B"
+    font-size: 13
+  }
+}
+
+pipeline.verify -> storage.receipt: "Redirect" {
+  style: {
+    stroke: "#059669"
+    stroke-width: 2
+    font-color: "#065F46"
+    font-size: 13
+  }
+}
+
+pipeline.verify -> storage.db: "Assign Serials & Save" {
+  style: {
+    stroke: "#111111"
+    stroke-width: 2
+    font-color: "#111111"
+    font-size: 13
+  }
+}
+
+pipeline.verify -> storage.wc: "Push Order" {
+  style: {
+    stroke: "#7C3AED"
+    stroke-width: 2
+    font-color: "#5B21B6"
+    font-size: 13
+  }
+}
+
+storage.wc -> storage.db: "Webhook Sync" {
+  style: {
+    stroke: "#7C3AED"
+    stroke-width: 2
+    stroke-dash: 4
+    font-color: "#5B21B6"
+    font-size: 13
+  }
+}
