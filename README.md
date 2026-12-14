@@ -110,4 +110,3 @@ Rather than static mock screens, every core commerce loop is wired end-to-end:
 | **`⚡ DEMO` Button** | Cart Drawer (Auth Gate) | Instantly signs into the demo operative profile and unlocks Razorpay checkout in 1 click |
 | **`aarav@apocalypse.in` / `apocalypse123`** | `/account` Sign-In | Direct login credentials for the pre-seeded operative account |
 | **Promo Code `SIXSEVEN`** | Cart Drawer | Overrides any cart subtotal to `₹3` for quick end-to-end Razorpay gateway testing |
-re
